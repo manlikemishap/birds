@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4edda">
+<title>The Birds Near You</title>
+<meta name="description" content="The birds in your neighborhood have been cast as extras in Hitchcock’s The Birds. Pick a state and see how many you can spot.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='49' fill='%23afcbd0'/%3E%3Cpath d='M4 42Q28 21 48 48Q69 25 95 32Q66 40 50 68Q42 45 4 42Z' fill='%23172025'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#172025;--paper:#f4edda;--red:#ab2e20;--rule:#aaa48f;--sky:#afcbd0;--mono:"Courier New",monospace}
+*{box-sizing:border-box}body{color:var(--ink);background:var(--paper);margin:0;font:18px/1.4 Georgia,"Times New Roman",serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.075;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.77' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23f)' opacity='.98' d='M0 0H160V160H0z'/%3E%3C/svg%3E");z-index:6}
+[hidden]{display:none!important}main{width:min(1150px,91%);margin:auto;padding:26px 0 32px}
+header,footer,.row,.transport,.record{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:4px double;padding-bottom:13px}header svg{width:40px}
+.micro,button,label[for=city],summary,.formlabel{font:700 12px/1.25 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+button,input,summary{font-size:16px;cursor:pointer}button{font-size:14px;background:none;color:inherit;border:none;padding:0}
+a{color:inherit}button:hover,summary:hover,a:hover{color:var(--red)}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #277594;outline-offset:4px}
+header b{display:inline-flex;gap:13px;align-items:center}header .row{gap:22px}header span{font-weight:normal}
+.poster{display:grid;grid-template-columns:53% 47%;align-items:center;gap:0;margin:4.6vh 0 4vh;position:relative}
+h1{margin:0;line-height:1}h1 svg{display:block;width:100%;height:auto;overflow:visible}
+.intro{position:relative;z-index:1}p{margin:0}.intro>p{font-size:clamp(20px,2.1vw,27px);line-height:1.28;max-width:22em;margin:15px 0 30px}
+#art{position:relative;align-self:stretch;min-height:430px;pointer-events:none}
+#art .disc{position:absolute;top:5%;right:2%;width:85%;aspect-ratio:1;border-radius:50%;background:var(--sky)}
+#art canvas{position:absolute;top:14%;width:106%;height:auto;right:-1%;transform:scaleX(-1) rotate(-8deg);filter:drop-shadow(2px 5px 0 #12191824)}
+#art svg{position:absolute;inset:0;width:100%;height:100%}
+#art figcaption{position:absolute;bottom:1.5%;right:0;text-align:right;font:italic 15px/1.3 Georgia}#art figure{margin:0}#art figcaption b{font:700 12px var(--mono);letter-spacing:.1em;color:var(--red);margin-right:7px}
+#search{max-width:540px}#search .row{gap:0;margin-top:7px}label[for=city]{font-size:14px}
+#city{border:2px solid var(--ink);border-radius:0;background:#fffcf080;font:20px Georgia;color:inherit;padding:14px;width:50%;flex-grow:1;cursor:text}
+#submit,.primary{font:bold 14px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.075em;background:var(--ink);color:var(--paper);padding:16px 19px;white-space:nowrap}
+#submit{align-self:stretch}#submit:hover,.primary:hover{background:var(--red);color:white}
+#suggestions{display:flex;margin-top:13px;gap:19px;flex-wrap:wrap}
+#suggestions button,.link{font:italic 16px/1.3 Georgia;letter-spacing:0;text-transform:none;text-decoration:underline;text-underline-offset:4px}
+#status,#loadstatus{font:14px/1.4 var(--mono);color:var(--red);margin-top:12px}
+footer{border-top:1px solid;padding-top:13px;flex-wrap:wrap}
+footer details{max-width:480px}footer .micro{font-size:12px}summary{font-size:14px}details p{font-size:15px;padding:14px 0}#file{width:100%;font-size:14px}
+#screen{margin:25px 0}h2{font-size:clamp(28px,4vw,54px);font-weight:normal;line-height:1.05;letter-spacing:-.035em;margin:0 0 6px}
+#screen .headline{margin-bottom:22px;flex-wrap:wrap}#origin{font:italic 15px Georgia}.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,30%);gap:35px;align-items:start}
+#cinema{position:relative;background:#080907;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#view{display:block;width:100%;object-fit:contain;cursor:pointer;max-height:min(70vh,680px)}#cinema:fullscreen #view,#cinema.wide #view{height:calc(100dvh - 50px);max-height:none}
+#cinema.wide{position:fixed;inset:0;z-index:10}
+.transport{width:100%;height:50px;background:#121716;color:white;padding:0 15px;gap:14px}.transport button{font-size:12px;letter-spacing:.02em}.transport button:hover{color:#afdbe9}
+#play{min-width:42px}#seek{flex:1;accent-color:#e14c31;min-width:20px}#clock{font:12px var(--mono);white-space:nowrap}
+#start{position:absolute;top:calc(50% - 25px);left:50%;transform:translate(-50%,-50%);background:var(--paper);color:var(--ink);border:2px solid;box-shadow:4px 4px 0 #111;min-width:140px}
+#start:hover{background:var(--red);color:white}
+.hint{font-style:italic;font-size:16px;margin-top:10px}#guide{border-top:3px solid;min-width:0}
+h3{font:italic 29px Georgia;letter-spacing:-.025em;margin:10px 0}#list{border-top:1px solid var(--rule)}.entry{border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:10px;padding:5px 0;cursor:pointer;line-height:1.1;font-size:17px}
+.entry canvas{width:55px;height:39px;object-fit:contain;flex-shrink:0}.entry input{accent-color:var(--red);margin:0 2px 0 auto;width:20px;height:20px;flex-shrink:0}
+.entry .result{display:block;font:italic 14px/1.35 Georgia;color:var(--red);margin-top:3px}
+.answer{margin:4px 10px 2px 0;font-size:13px;text-decoration:underline;text-underline-offset:3px;color:var(--red)}
+#actions{margin-top:14px;flex-wrap:wrap}#score{margin:13px 0 0;font:italic 19px/1.3 Georgia}
+#video{position:absolute;width:1px;height:1px;left:-100px;top:0;opacity:0;pointer-events:none}
+@media(max-width:920px){.board{gap:20px}.entry canvas{height:39px;width:48px}.entry{font-size:16px}#art{min-height:345px;align-self:center}#art figcaption{bottom:-7%}.transport{gap:9px;padding:0 8px}}
+@media(max-width:760px){
+ main{padding-top:16px}header span{display:none}header b{gap:7px}header svg{width:29px}header .micro,header.micro{font-size:12px;letter-spacing:.05em}
+ .poster{display:block;margin:16px 0 25px}.intro h1{width:68%;margin-top:6vw}.intro>p{margin-top:6vw;margin-bottom:19px;max-width:100%}
+ #art{position:absolute;width:34%;height:32vw;min-height:0;top:1vw;right:-1%}#art canvas{right:0;width:103%;top:12%}#art figcaption,#art svg{display:none}#art .disc{width:82%;top:0}
+ #search{max-width:none}#submit{font-size:12px;padding:9px 13px}#city{font-size:18px;padding:12px 10px}#suggestions{gap:14px}
+ .board{display:block}#guide{margin-top:24px}.entry canvas{width:53px;height:53px}.entry{font-size:18px}.transport{gap:7px}.transport button{font-size:12px}#clock{font-size:12px}
+ footer{align-items:flex-start;flex-direction:column}#screen{margin-top:19px}#screen .headline{margin-bottom:16px}.headline .link{font-size:15px}
+}
+@media(max-width:400px){#suggestions{gap:9px}#suggestions button{font-size:15px}#submit{padding:8px}#restart{display:none}}
+@media print{
+ body{background:white;color:black}main{width:100%;padding:0}header,#home,footer,.cinemaWrap,#actions,#print,#change,.result,#score,body:before,#video{display:none!important}.board{display:block}
+ #screen{margin:20px 0}#guide{margin:0}.entry{break-inside:avoid;font-size:20px;padding:5px 1px}.entry canvas{width:65px;height:65px}.entry input{appearance:none;border:1px solid black;width:22px;height:22px}.entry .result{display:none}#list{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+}
+.edition{margin:19px 0 0;max-width:540px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-top:1px solid var(--rule);padding-top:15px}
+.edition label{font:bold 13px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.edition select{min-width:180px;flex:1;cursor:pointer;font:17px Georgia;padding:9px;border-radius:0;border:1px solid var(--ink);color:var(--ink);background:#fffcf0a3}
+.edition select:focus-visible{outline:3px solid #277594;outline-offset:3px}
+#permalink{font:italic 16px Georgia;text-decoration:underline;text-underline-offset:4px;margin-right:15px}
+#permalink:focus{outline:2px solid var(--red)}
+@media print{#permalink{display:none}}
+@media(max-width:520px){.edition select{flex-basis:100%}}
+#permalink{white-space:nowrap}.headline>div:last-child{white-space:nowrap}#city{min-width:0}.edition select{min-width:0;max-width:100%}@media(max-width:410px){#city{font-size:16px}header .row{gap:0}header b{max-width:55%}} @media print{.entry canvas{width:74px;height:52px}}
+</style>
+</head>
+<body>
+<main>
+<header class="micro">
+ <b><svg viewBox="0 0 54 30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M3 15 11 3h10l3 12m27 0L43 3H33l-3 12M22 10h10M23 19h8"/><circle cx="13" cy="18" r="10"/><circle cx="41" cy="18" r="10"/><path d="M8 18q0-5 5-5m23 5q0-5 5-5"/></svg>The Bodega Bay Birding Club</b>
+ <div class="row"><span>Field trip</span><button id="homebutton">The Birds &nbsp;/&nbsp; 1963</button></div>
+</header>
+<section id="home">
+ <div class="poster">
+  <div class="intro">
+   <h1 aria-label="The Birds Near You">
+    <svg viewBox="0 0 600 255" aria-hidden="true">
+     <g font-family="Impact, Haettenschweiler, 'Arial Narrow', Arial, sans-serif" font-size="171" font-weight="1000" letter-spacing="-6" stroke-width="4" transform="rotate(-3 280 120)">
+      <text x="6" y="155" textLength="572" lengthAdjust="spacingAndGlyphs" fill="#98bfc8" stroke="#98bfc8">THE BIRDS</text>
+      <text x="0" y="148" textLength="572" lengthAdjust="spacingAndGlyphs" fill="currentColor" stroke="currentColor">THE BIRDS</text>
+     </g>
+     <text x="42" y="233" textLength="405" lengthAdjust="spacingAndGlyphs" font-size="106" font-style="italic" font-family="Georgia,serif" letter-spacing="-6" fill="#ab2e20" transform="rotate(-4 200 207)">near you</text>
+    </svg>
+   </h1>
+   <p>The birds in your neighborhood have been cast as extras in Hitchcock’s <i>The Birds</i>. How many can you spot behind the credits?</p>
+   <form id="search"><label for="city">Where are you watching?</label>
+   <div class="row"><input type="text" id="city" autocomplete="off" placeholder="City, state or ZIP code" required maxlength="80"><button id="submit" type="submit">Find my birds</button></div>
+   <div id="suggestions"><button type="button">New York</button><button type="button">Kansas City</button><button type="button">San Francisco</button></div>
+   <p role="status" id="status"></p></form><div class="edition"><label for="choose">All 50 states</label><select id="choose"><option value="">Choose an edition</option><option value="AL">Alabama / Huntsville</option><option value="AK">Alaska / Anchorage</option><option value="AZ">Arizona / Phoenix</option><option value="AR">Arkansas / Little Rock</option><option value="CA">California / San Francisco</option><option value="CO">Colorado / Denver</option><option value="CT">Connecticut / Bridgeport</option><option value="DE">Delaware / Wilmington</option><option value="FL">Florida / Jacksonville</option><option value="GA">Georgia / Atlanta</option><option value="HI">Hawaii / Honolulu</option><option value="ID">Idaho / Boise</option><option value="IL">Illinois / Chicago</option><option value="IN">Indiana / Indianapolis</option><option value="IA">Iowa / Des Moines</option><option value="KS">Kansas / Wichita</option><option value="KY">Kentucky / Louisville</option><option value="LA">Louisiana / New Orleans</option><option value="ME">Maine / Portland</option><option value="MD">Maryland / Baltimore</option><option value="MA">Massachusetts / Boston</option><option value="MI">Michigan / Detroit</option><option value="MN">Minnesota / Minneapolis</option><option value="MS">Mississippi / Jackson</option><option value="MO">Missouri / Kansas City</option><option value="MT">Montana / Billings</option><option value="NE">Nebraska / Omaha</option><option value="NV">Nevada / Las Vegas</option><option value="NH">New Hampshire / Manchester</option><option value="NJ">New Jersey / Newark</option><option value="NM">New Mexico / Albuquerque</option><option value="NY">New York / New York</option><option value="NC">North Carolina / Charlotte</option><option value="ND">North Dakota / Fargo</option><option value="OH">Ohio / Columbus</option><option value="OK">Oklahoma / Oklahoma City</option><option value="OR">Oregon / Portland</option><option value="PA">Pennsylvania / Philadelphia</option><option value="RI">Rhode Island / Providence</option><option value="SC">South Carolina / Charleston</option><option value="SD">South Dakota / Sioux Falls</option><option value="TN">Tennessee / Nashville</option><option value="TX">Texas / Houston</option><option value="UT">Utah / Salt Lake City</option><option value="VT">Vermont / Burlington</option><option value="VA">Virginia / Virginia Beach</option><option value="WA">Washington / Seattle</option><option value="WV">West Virginia / Charleston</option><option value="WI">Wisconsin / Milwaukee</option><option value="WY">Wyoming / Cheyenne</option></select></div>
+  </div>
+  <div id="art">
+   <figure><div class="disc"></div>
+   <svg viewBox="0 0 480 500" aria-hidden="true" fill="currentColor">
+   <defs><path id="gull" d="M0 16 Q21 1 47 18 L53 18 Q73 -2 100 0 Q74 5 53 29 L44 27 Q21 10 0 16Z"/></defs>
+   <use href="#gull" transform="translate(38 52) rotate(-12) scale(.62)"/><use href="#gull" transform="translate(134 20) rotate(4) scale(.3)"/><use href="#gull" transform="translate(119 83) rotate(16) scale(.43)"/><use href="#gull" transform="translate(360 395) rotate(14) scale(.75)"/><use href="#gull" transform="translate(300 417) scale(.34)"/>
+   </svg>
+   <canvas id="hero" width="413" height="294" aria-label="Blue Jay in flight"></canvas>
+   <figcaption><b>Blue Jay</b> <i>Cyanocitta cristata</i></figcaption></figure>
+  </div>
+ </div>
+</section>
+<section id="screen" hidden>
+ <div class="row headline"><div><h2 id="title" tabindex="-1"></h2><p id="origin"></p></div><div><a href="#" id="permalink" hidden>Copy link</a><button id="change" class="link">Change location</button></div></div>
+ <div class="board">
+  <div class="cinemaWrap">
+   <div id="cinema">
+    <canvas id="view" width="640" height="480" aria-label="Title sequence with hidden birds"></canvas>
+    <button class="primary" id="start">▶ Watch with sound</button>
+    <div class="transport"><button id="play">Play</button><button id="restart" aria-label="Restart">↺</button><input id="seek" type="range" aria-label="Playback position" min="0" max="100" step=".01" value="0"><span id="clock"></span><button id="full">Full screen</button></div>
+   </div>
+   <p class="hint" id="hint">Check each species once. Two birds on the list never show up.</p>
+  </div>
+  <section id="guide">
+   <div class="row"><h3>Field notes</h3><button id="print">Print list</button></div>
+   <div id="list"></div>
+   <div class="row" id="actions"><button class="primary" id="reveal">Check sightings</button><button class="link" id="reset">Clear</button></div>
+   <p id="score" role="status"></p>
+  </section>
+ </div>
+</section>
+<footer>
+ <div class="micro" id="cut">Trailer titles · 37 sec</div>
+ <details><summary>Use your own credits</summary><p>Choose a copy of the 1:47 opening credits with sound, starting on the first frame. The file stays in this browser.</p><input type="file" id="file" accept="video/mp4,video/webm,video/quicktime"><button id="restore" class="link" hidden>Restore included clip</button><p id="loadstatus" role="status"></p></details>
+ <details><summary>About the birds</summary><p>We drew on local bird lists for the built-in cities. Other U.S. searches send your query to <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> and the approximate city coordinates to <a href="https://www.inaturalist.org/" target="_blank" rel="noreferrer">iNaturalist</a>. We match those records against 48 illustrated species in flight. The illustrations were generated with AI. The checklist includes a few birds who missed the audition.</p></details>
+</footer>
+</main>
+<video id="video" preload="metadata" playsinline src="./titles.mp4"></video>
+<script>
+'use strict';
+// The offline programs are also useful in a screening room without Wi-Fi.
+const latin=['Megaceryle alcyon','Fratercula arctica','Cardinalis cardinalis','Upupa epops','Sula nebouxii','Ara macao','Strix nebulosa','Platalea ajaja','Aptenodytes forsteri','Turdus migratorius','Cyanocitta cristata','Zenaida macroura','Melanerpes carolinus','Passer domesticus','Haemorhous mexicanus','Sitta carolinensis','Spinus tristis','Poecile atricapillus','Aphelocoma californica','Calypte anna','Callipepla californica','Cyanocitta stelleri','Sialia mexicana','Mimus polyglottos','Egretta thula','Quiscalus mexicanus','Pica hudsonia'];
+latin.push('Columba livia','Myiopsitta monachus','Buteo jamaicensis','Psittacara erythrogenys','Pelecanus occidentalis','Larus occidentalis');
+const nycBirds=[10,2,9,17,23,13,16,14,12,27,28,29];
+const regions=[
+ {name:'New York, NY',keys:/^(new york|nyc|manhattan|queens|bronx|the bronx|staten island|new york city|new york ny|100[0-9][0-9])$/,ids:nycBirds}, {name:'Brooklyn, NY',keys:/^(brooklyn|112\d\d)$/,ids:nycBirds},
+ {name:'Kansas City, MO',keys:/^(kansas city|kc|kcmo|kck|kansas city mo|kansas city ks|kansas city missouri|kansas city kansas|overland park|prairie village|661\d\d|641\d\d|662\d\d)$/,ids:[12,10,2,11,9,15,16,14,0,13,17,23]},
+ {name:'San Francisco, CA',keys:/^(san francisco|san francisco ca|sf|oakland|berkeley|941\d\d|946\d\d)$/,ids:[18,19,11,14,9,13,16,22,0,30,31,32]},
+ {name:'Bodega Bay, CA',keys:/^(bodega bay|94923)$/,ids:[24,0,18,20,19,14,11,9,16,22]},
+ {name:'Los Angeles, CA',keys:/^(los angeles|la|900\d\d)$/,ids:[19,18,23,11,14,24,13,16,20,22]},
+ {name:'Chicago, IL',keys:/^(chicago|606\d\d)$/,ids:[17,9,2,10,16,12,15,11,14,13]},
+ {name:'Seattle, WA',keys:/^(seattle|981\d\d)$/,ids:[21,19,17,9,0,14,16,11,13]},
+ {name:'Miami, FL',keys:/^(miami|331\d\d)$/,ids:[24,23,10,2,11,7,0,13,12]}
+];
+const canonical=s=>s.trim().toLowerCase().split(',')[0].replace(/\s+/g,' ');
+const localProgram=q=>regions.find(r=>r.keys.test(canonical(q)));
+function sortBySeed(items,seed){
+ let n=2166136261;
+ for(let c of seed)n=Math.imul(n^c.charCodeAt(0),16777619)>>>0;
+ const a=items.slice();
+ for(let i=a.length-1;i>0;i--){
+   n=(Math.imul(1664525,n)+1013904223)>>>0;
+   let j=n%(i+1);[a[j],a[i]]=[a[i],a[j]]
+ }
+ return a
+}
+async function getJSON(url){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5500);
+ try{const r=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw Error('Could not reach the bird records.');return await r.json()}finally{clearTimeout(timer)}
+}
+async function nearby(q){
+ const demo=localProgram(q);
+ if(demo)return {...demo,note:'Curated regional checklist'};
+ const term=canonical(q);
+ if(term.length<2||term.length>80)throw Error('Enter a US city or five-digit ZIP code.');
+ const geo=await getJSON('https://geocoding-api.open-meteo.com/v1/search?'+new URLSearchParams({name:term,count:'15',countryCode:'US',language:'en',format:'json'}));
+ const filter=q.split(',')[1]?.trim().toLowerCase();
+ const states='AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+ const statesFull='Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming'.split('|');
+ const state=statesFull[states.indexOf(filter?.toUpperCase())]?.toLowerCase()||filter;
+ const place=geo.results?.find(r=>r.country_code==='US'&&(!state||r.admin1?.toLowerCase()===state));
+ if(!place)throw Error('No matching US location. Try a ZIP or one of the cities below.');
+ const data=await getJSON('https://api.inaturalist.org/v1/observations/species_counts?'+new URLSearchParams({lat:place.latitude.toFixed(2),lng:place.longitude.toFixed(2),radius:40,iconic_taxa:'Aves',verifiable:'true',per_page:200}));
+ const ids=[...new Set(data.results.map(r=>latin.indexOf(r.taxon.name)).filter(i=>i>=0))];
+ if(ids.length<3)throw Error('Too few matching birds in our field guide here. Try another city.');
+ return {name:[place.name,place.admin1].filter(Boolean).join(', '),ids,note:'Birds recorded within 40 km on iNaturalist'};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={nearby,regions,latin,sortBySeed,localProgram};
+
+const states=[{"abbr":"AL","state":"Alabama","city":"Huntsville","ids":[55,2,54,10,56,12,9,47,11,23,15,16],"name":"Huntsville, AL","note":"Alabama edition"},{"abbr":"AK","state":"Alaska","city":"Anchorage","ids":[44,43,17,42,49,45,9,46,27,0,58,29],"name":"Anchorage, AK","note":"Alaska edition"},{"abbr":"AZ","state":"Arizona","city":"Phoenix","ids":[52,51,19,29,14,11,23,47,27,45,13,50],"name":"Phoenix, AZ","note":"Arizona edition"},{"abbr":"AR","state":"Arkansas","city":"Little Rock","ids":[12,55,10,47,54,2,50,29,56,0,48,13],"name":"Little Rock, AR","note":"Arkansas edition"},{"abbr":"CA","state":"California","city":"San Francisco","ids":[18,32,30,31,22,11,14,0,16,19,9,13],"name":"San Francisco, CA","note":"California edition"},{"abbr":"CO","state":"Colorado","city":"Denver","ids":[43,45,16,29,14,46,9,47,49,50,27,48],"name":"Denver, CO","note":"Colorado edition"},{"abbr":"CT","state":"Connecticut","city":"Bridgeport","ids":[58,28,10,47,17,2,27,0,12,9,15,48],"name":"Bridgeport, CT","note":"Connecticut edition"},{"abbr":"DE","state":"Delaware","city":"Wilmington","ids":[0,50,2,58,12,27,9,47,55,10,23,48],"name":"Wilmington, DE","note":"Delaware edition"},{"abbr":"FL","state":"Florida","city":"Jacksonville","ids":[31,59,57,58,23,2,47,0,10,11,50,12],"name":"Jacksonville, FL","note":"Florida edition"},{"abbr":"GA","state":"Georgia","city":"Atlanta","ids":[10,2,55,12,23,54,9,29,11,56,48,16],"name":"Atlanta, GA","note":"Georgia edition"},{"abbr":"HI","state":"Hawaii","city":"Honolulu","ids":[34,39,36,41,37,35,33,40,38,2,27,14],"name":"Honolulu, HI","note":"Hawaii edition"},{"abbr":"ID","state":"Idaho","city":"Boise","ids":[43,9,53,58,16,45,42,29,11,49,14,46],"name":"Boise, ID","note":"Idaho edition"},{"abbr":"IL","state":"Illinois","city":"Chicago","ids":[2,27,50,46,10,9,17,29,16,12,13,45],"name":"Chicago, IL","note":"Illinois edition"},{"abbr":"IN","state":"Indiana","city":"Indianapolis","ids":[12,46,2,29,16,10,54,47,11,9,55,50],"name":"Indianapolis, IN","note":"Indiana edition"},{"abbr":"IA","state":"Iowa","city":"Des Moines","ids":[50,10,16,44,15,45,12,47,9,2,17,11],"name":"Des Moines, IA","note":"Iowa edition"},{"abbr":"KS","state":"Kansas","city":"Wichita","ids":[53,9,50,29,55,11,10,47,2,14,51,16],"name":"Wichita, KS","note":"Kansas edition"},{"abbr":"KY","state":"Kentucky","city":"Louisville","ids":[2,55,12,47,10,54,23,44,9,16,48,50],"name":"Louisville, KY","note":"Kentucky edition"},{"abbr":"LA","state":"Louisiana","city":"New Orleans","ids":[57,31,59,47,2,50,51,58,23,12,0,11],"name":"New Orleans, LA","note":"Louisiana edition"},{"abbr":"ME","state":"Maine","city":"Portland","ids":[0,17,10,44,49,45,46,58,15,9,16,27],"name":"Portland, ME","note":"Maine edition"},{"abbr":"MD","state":"Maryland","city":"Baltimore","ids":[58,27,2,44,12,10,23,47,0,9,54,50],"name":"Baltimore, MD","note":"Maryland edition"},{"abbr":"MA","state":"Massachusetts","city":"Boston","ids":[10,45,17,58,9,27,2,46,15,49,16,48],"name":"Boston, MA","note":"Massachusetts edition"},{"abbr":"MI","state":"Michigan","city":"Detroit","ids":[9,46,50,44,17,27,10,47,12,2,16,0],"name":"Detroit, MI","note":"Michigan edition"},{"abbr":"MN","state":"Minnesota","city":"Minneapolis","ids":[44,17,16,46,10,45,50,0,15,9,12,48],"name":"Minneapolis, MN","note":"Minnesota edition"},{"abbr":"MS","state":"Mississippi","city":"Jackson","ids":[23,55,54,47,12,2,50,29,56,10,11,48],"name":"Jackson, MS","note":"Mississippi edition"},{"abbr":"MO","state":"Missouri","city":"Kansas City","ids":[2,10,16,9,14,11,12,0,15,17,13,23],"name":"Kansas City, MO","note":"Missouri edition"},{"abbr":"MT","state":"Montana","city":"Billings","ids":[53,43,9,44,17,50,42,58,45,14,46,11],"name":"Billings, MT","note":"Montana edition"},{"abbr":"NE","state":"Nebraska","city":"Omaha","ids":[16,50,10,46,14,2,17,44,11,9,45,12],"name":"Omaha, NE","note":"Nebraska edition"},{"abbr":"NV","state":"Nevada","city":"Las Vegas","ids":[51,14,19,42,23,11,27,29,45,52,13,50],"name":"Las Vegas, NV","note":"Nevada edition"},{"abbr":"NH","state":"New Hampshire","city":"Manchester","ids":[17,2,49,58,16,9,10,46,15,12,0,48],"name":"Manchester, NH","note":"New Hampshire edition"},{"abbr":"NJ","state":"New Jersey","city":"Newark","ids":[27,46,2,58,10,45,9,47,50,23,16,11],"name":"Newark, NJ","note":"New Jersey edition"},{"abbr":"NM","state":"New Mexico","city":"Albuquerque","ids":[51,14,11,29,9,45,42,47,49,50,27,46],"name":"Albuquerque, NM","note":"New Mexico edition"},{"abbr":"NY","state":"New York","city":"New York","ids":[2,27,28,10,13,9,12,29,17,16,23,14],"name":"New York, NY","note":"New York edition"},{"abbr":"NC","state":"North Carolina","city":"Charlotte","ids":[55,2,10,29,54,23,12,47,9,56,14,11],"name":"Charlotte, NC","note":"North Carolina edition"},{"abbr":"ND","state":"North Dakota","city":"Fargo","ids":[50,9,17,46,16,45,10,44,49,11,15,48],"name":"Fargo, ND","note":"North Dakota edition"},{"abbr":"OH","state":"Ohio","city":"Columbus","ids":[2,10,12,29,54,9,16,46,50,55,15,48],"name":"Columbus, OH","note":"Ohio edition"},{"abbr":"OK","state":"Oklahoma","city":"Oklahoma City","ids":[23,51,55,29,2,10,50,47,11,16,9,45],"name":"Oklahoma City, OK","note":"Oklahoma edition"},{"abbr":"OR","state":"Oregon","city":"Portland","ids":[18,48,19,47,9,45,49,58,14,17,16,46],"name":"Portland, OR","note":"Oregon edition"},{"abbr":"PA","state":"Pennsylvania","city":"Philadelphia","ids":[27,9,10,29,2,46,12,44,16,23,17,45],"name":"Philadelphia, PA","note":"Pennsylvania edition"},{"abbr":"RI","state":"Rhode Island","city":"Providence","ids":[0,27,17,58,2,10,9,47,45,16,46,12],"name":"Providence, RI","note":"Rhode Island edition"},{"abbr":"SC","state":"South Carolina","city":"Charleston","ids":[57,59,31,58,10,23,2,47,0,12,55,11],"name":"Charleston, SC","note":"South Carolina edition"},{"abbr":"SD","state":"South Dakota","city":"Sioux Falls","ids":[53,50,16,44,9,45,17,29,10,11,46,15],"name":"Sioux Falls, SD","note":"South Dakota edition"},{"abbr":"TN","state":"Tennessee","city":"Nashville","ids":[23,2,10,47,55,12,54,29,11,9,48,56],"name":"Nashville, TN","note":"Tennessee edition"},{"abbr":"TX","state":"Texas","city":"Houston","ids":[51,57,23,47,2,11,12,58,50,10,55,56],"name":"Houston, TX","note":"Texas edition"},{"abbr":"UT","state":"Utah","city":"Salt Lake City","ids":[43,14,9,46,16,45,49,29,11,50,27,47],"name":"Salt Lake City, UT","note":"Utah edition"},{"abbr":"VT","state":"Vermont","city":"Burlington","ids":[17,10,16,44,49,45,9,0,15,50,46,48],"name":"Burlington, VT","note":"Vermont edition"},{"abbr":"VA","state":"Virginia","city":"Virginia Beach","ids":[58,59,31,44,57,2,23,47,0,10,12,55],"name":"Virginia Beach, VA","note":"Virginia edition"},{"abbr":"WA","state":"Washington","city":"Seattle","ids":[44,48,19,47,17,9,45,58,49,0,16,46],"name":"Seattle, WA","note":"Washington edition"},{"abbr":"WV","state":"West Virginia","city":"Charleston","ids":[12,54,2,29,15,9,10,0,55,16,48,11],"name":"Charleston, WV","note":"West Virginia edition"},{"abbr":"WI","state":"Wisconsin","city":"Milwaukee","ids":[9,45,2,44,12,46,17,0,50,10,16,27],"name":"Milwaukee, WI","note":"Wisconsin edition"},{"abbr":"WY","state":"Wyoming","city":"Cheyenne","ids":[43,53,50,29,14,11,9,46,49,42,45,27],"name":"Cheyenne, WY","note":"Wyoming edition"}];
+
+// Shared renderer for the browser and the Colab export. Paint only on the sky.
+// A blue-tinted edge, a dark letter shadow or another wing always wins.
+function matte(r,g,b){
+ const k=Math.min(1,(Math.min(r,g,b)-71)/57,(29-(b-r))/18,(36-(Math.max(r,g,b)-Math.min(r,g,b)))/19);
+ return k<=0?0:k*k*(3-2*k)
+}
+// Stagger the flights within each title card. The center time, species slot,
+// direction, height, span, duration, climb and curvature describe a single pass.
+const flybys=[
+ [ .68,1, 1,.47,.185,1.42,-.19,-.058],
+ [1.13,1, 1,.69,.228,1.28,-.22,.024],
+ [2.15,0,-1,.43,.302,1.39,.20,.044],
+ [3.99,5,-1,.666,.201,1.34,-.11,.018],
+ [4.74,0, 1,.363,.236,1.55,-.22,-.039],
+ [5.10,2, 1,.611,.172,1.48,-.24,-.036],
+ [5.53,2, 1,.53,.134,1.44,-.17,-.029],
+ [6.04,3,-1,.46,.285,1.18,-.36,.085],
+ [7.40,4,-1,.412,.243,1.15,.23,.073],
+ [7.83,4,-1,.68,.182,1.28,.17,.015],
+ [8.95,9, 1,.56,.174,1.24,-.24,-.06],
+ [9.51,1,-1,.38,.27,1.48,.31,-.018],
+ [9.83,7,-1,.69,.188,1.21,.28,.04],
+ [11.79,2, 1,.426,.222,1.52,-.14,.051],
+ [12.22,0,-1,.685,.173,1.22,-.28,.025],
+ [12.59,6, 1,.316,.20,1.32,.12,.05],
+ [13.28,3,-1,.56,.278,1.22,.4,-.026],
+ [14.59,5, 1,.51,.25,1.35,-.32,.023],
+ [15.06,5, 1,.685,.195,1.44,-.24,.012],
+ [15.85,9,-1,.307,.178,1.35,.18,-.06],
+ [16.16,0, 1,.436,.26,1.28,.295,-.038],
+ [17.71,1,-1,.61,.315,1.45,-.255,.094],
+ [18.25,6,-1,.388,.222,1.29,-.26,-.047],
+ [18.85,8, 1,.65,.203,1.37,.085,.031],
+ [19.95,7, 1,.305,.307,1.51,.295,-.046],
+ [20.33,4,-1,.654,.175,1.19,-.124,.051],
+ [21.56,2,-1,.441,.164,1.30,-.228,.049],
+ [22.56,3, 1,.36,.229,1.36,.296,-.033],
+ [23.11,4,-1,.58,.248,1.38,-.25,.075],
+ [23.90,1, 1,.44,.177,1.35,-.25,-.058],
+ [24.27,1, 1,.623,.277,1.44,-.27,-.026],
+ [24.82,8, 1,.328,.163,1.47,-.261,.054],
+ [25.32,0,-1,.534,.32,1.47,.43,.034],
+ [25.83,6,-1,.35,.236,1.29,.28,-.046],
+ [26.35,5, 1,.656,.254,1.35,-.18,.02],
+ [26.96,2, 1,.397,.194,1.32,-.14,.016],
+ [28.22,7,-1,.619,.253,1.49,.185,-.059],
+ [28.80,3, 1,.32,.218,1.46,.26,-.036],
+ [29.56,9,-1,.564,.214,1.41,-.26,.061],
+ [30.46,2, 1,.30,.148,1.41,.24,-.045],
+ [30.80,2, 1,.622,.20,1.4,.235,-.036],
+ [31.19,2, 1,.458,.185,1.36,.22,-.015],
+ [31.97,6,-1,.35,.265,1.53,-.29,.06],
+ [32.75,0,-1,.638,.229,1.4,-.28,-.029],
+ [33.32,0,-1,.329,.174,1.35,-.155,.042],
+ [34.1,1,-1,.624,.25,1.23,-.26,-.062],
+ [34.46,5, 1,.406,.222,1.5,.32,-.027],
+ [35.37,3, 1,.645,.307,1.4,-.30,-.048],
+ [36.07,8,-1,.429,.151,1.36,.134,.065],
+ [36.31,8,-1,.611,.177,1.39,.144,.067],
+ [36.87,0, 1,.403,.259,1.12,-.28,.056]
+];
+function programFor(area,guide,duration){
+ const pool=area.ids.filter(i=>guide[i].phases);
+ if(pool.length<2)throw Error("Too few matching birds in the flight atlas. Try another nearby city.");
+ // The first pair crosses together. Slot 0 has a close pass in clean sky,
+ // and slot 2 appears in a group during the last title crawl.
+ const ny=[2,27,28,10,13,9,12,29,17,16];
+ const editions={
+   'Kansas City, MO':[2,10,16,9,14,11,12,0,15,17],
+   'New York, NY':ny,'Brooklyn, NY':ny,
+   'San Francisco, CA':[18,32,30,31,22,11,14,0,16,19]
+ };
+ const lead=(editions[area.name]||[]).filter(i=>pool.includes(i));
+ const cast=[...lead,...sortBySeed(pool.filter(i=>!lead.includes(i)),area.name+'194')];
+ const ids=cast.slice(0,Math.min(10,cast.length,Math.max(2,area.ids.length-2)));
+ const events=[],demo=duration<45;
+ const wing={0:5.4,2:5.65,9:5.4,10:4.95,11:5.8,12:5.1,14:6.85,15:7.2,16:6.86,17:7.65,18:5.15,19:10.7,22:6.25,
+   27:5.65,28:6.25,29:2.55,30:6.38,31:2.25,32:3.35};
+ const sizes={19:.66,27:1.03,28:.94,29:1.22,30:1.07,31:1.29,32:1.08};
+ const speeds={19:.84,28:.93,29:1.12,30:.94,31:1.19,32:1.04};
+ function add(row,k,mid,pass){
+   const [,slot,dir,y,span,len,rise,arc]=row;
+   const i=ids[(slot+pass*3)%ids.length],variation=Math.sin(k*8.45+pass*1.72);
+   const coast=area.name==='San Francisco, CA', east=editions[area.name]===ny;
+   const offset=coast ? .041*Math.sin(k*1.88):east ? .034*Math.cos(k*1.34):0;
+   const bank=coast?-.1:east ? .075:0;
+   const phase=(k*.381966+pass*.3+(coast ? .38:east ? .17:0))%1;
+   events.push({i,mid:mid+offset,dir:(pass===1?-dir:dir)*(coast?-1:1),y:(pass===1?1-y:y)+offset,
+    span:span*(sizes[i]||1),len:len*(speeds[i]||1),rise:(pass===1?-rise:rise)+bank,
+    arc:pass===1?-arc:arc,freq:(wing[i]||6.1)*(1+.083*variation),phase});
+ }
+ if(demo)flybys.forEach((row,k)=>add(row,k,row[0]*duration/37.44,0));
+ else {
+   // Preserve the quick crossings at feature length, rotating species between reels.
+   for(let pass=0;pass<3;pass++)flybys.forEach((row,k)=>{
+     const t=(pass*37.44+row[0])*duration/(37.44*3);
+     if(t>.65&&t<duration-.65)add(row,k,t,pass)
+   });
+ }
+ const other=sortBySeed(area.ids.filter(i=>!ids.includes(i)),area.name+'extras').slice(0,2);
+ return {events,checklist:[...ids,...other].sort((i,j)=>guide[i].name.localeCompare(guide[j].name)),area:area.name,duration};
+}
+function activeAt(events,t){return events.filter(e=>Math.abs(t-e.mid)<e.len/2)}
+function geometry(e,t,W,H){
+ const p=.5+(t-e.mid)/e.len;
+ const cycle=(((t-e.mid)*e.freq+e.phase)%1+1)%1;
+ const glide=e.freq<6.1 && Math.sin(p*10+6*e.phase)>.6;
+ const ph=glide?1:[0,1,2,1][Math.floor(cycle*4)];
+ const u=p-.5, sw=e.span*W*(1+.32*u);
+ return {ph,sw,x:W*(.5+1.36*e.dir*u),y:H*(e.y+u*e.rise+e.arc*(1-4*u*u))+.021*sw*Math.sin(6.283*cycle),
+ angle:Math.atan((e.rise-8*e.arc*u)*H/(1.36*W))}
+}
+function paintFlight(data,W,H,t,e,guide,sheets){
+ const bird=guide[e.i],img=sheets[bird.sheet],v=geometry(e,t,W,H);
+ const [x0,y0,w,h,bx,by,tx,ty]=bird.phases[v.ph];
+ const mx=(bx+tx)/2,my=(by+ty)/2, s=Math.hypot(bx-tx,by-ty)/v.sw;
+ const a=Math.atan2(by-ty,bx-tx)-v.angle, c=s*Math.cos(a),d=s*Math.sin(a);
+ const radius=Math.ceil(v.sw*1.16);
+ const x1=Math.max(0,Math.floor(v.x-radius)),y1=Math.max(0,Math.floor(v.y-radius));
+ const x2=Math.min(W,Math.ceil(v.x+radius)),y2=Math.min(H,Math.ceil(v.y+radius));
+ const spread=Math.max(1.1,W*.008/e.len);
+ for(let y=y1;y<y2;y++){
+  const yoff=y-v.y;
+  for(let x=x1;x<x2;x++){
+   const at=4*(y*W+x), m=matte(data[at],data[at+1],data[at+2]);if(!m)continue;
+   const dx=e.dir*(x-v.x), xx=mx+c*dx-d*yoff,yy=my+d*dx+c*yoff;
+   if(xx<x0-spread*s||xx>x0+w+spread*s||yy<y0-2*s||yy>y0+h+2*s)continue;
+   let A=0,R=0,G=0,B=0;
+   for(let j=-3;j<=3;j++){
+    const u=Math.round(xx+c*spread*j/3),z=Math.round(yy+d*spread*j/3+(j%2)*s*.0014*W);
+    if(u<x0||u>=x0+w||z<y0||z>=y0+h)continue;
+    const ix=4*(img.width*z+u),a=img.data[ix+3]/255;
+    A+=a; R+=a*img.data[ix]; G+=a*img.data[ix+1]; B+=a*img.data[ix+2]
+   }
+   if(A<.01)continue;
+   const alpha=m*A/7;
+   const gray=(.27*R+.59*G+.14*B)/A;
+   data[at]=Math.round(data[at]*(1-alpha)+alpha*(.66*R/A+.086*gray+3));
+   data[at+1]=Math.round(data[at+1]*(1-alpha)+alpha*(.64*G/A+.086*gray+3));
+   data[at+2]=Math.round(data[at+2]*(1-alpha)+alpha*(.65*B/A+.086*gray+4));
+  }
+ }
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={matte,programFor,activeAt,geometry,paintFlight};
+
+function editionFor(area,guide,duration){
+ if(!area.abbr||['NY','MO','CA'].includes(area.abbr))return programFor(area,guide,duration);
+ const key=area.abbr.charCodeAt(0)*31+area.abbr.charCodeAt(1);
+ const order=area.ids.slice(0,10);
+ const p=programFor(area,guide,duration);
+ const birds=[...new Set(p.events.map(e=>e.i))];
+ const firstSlots=[1,0,5,2,3,4,9,7,6,8];
+ if(birds.length!==10)throw Error('Incomplete bird list for '+area.name);
+ const replacements=new Map(birds.map((n,k)=>[n,order[firstSlots[k]]]));
+ const weights={
+  0:[5.4,1,1],2:[5.6,1,1],9:[5.5,1,1],10:[5,1.05,1],11:[5.8,1,1],12:[5.2,1,1],14:[6.8,.93,.98],15:[7.1,.91,.94],16:[6.9,.9,.95],17:[7.5,.86,.93],19:[10.7,.66,.84],
+  27:[5.6,1.02,1],28:[6.25,.94,.95],29:[2.55,1.21,1.16],
+  31:[2.25,1.26,1.19],32:[3.35,1.09,1.06],33:[5.3,1,1],34:[5.9,.93,1],35:[5.6,.97,1],36:[6.6,.89,.94],37:[5.5,.96,.96],38:[5.7,1.1,1],39:[4.1,1.03,1.02],40:[5,1.05,1.02],41:[3.3,1.1,1.1],
+  42:[3.1,1.14,1.12],43:[4.1,1.13,1.05],44:[2.3,1.21,1.16],45:[5.2,1.12,.97],46:[3.4,1.18,1.15],47:[2.35,1.21,1.19],48:[4.2,1.1,1.03],49:[6.7,.91,.97],50:[5.7,1,1],
+  51:[4.5,1.1,1],52:[6.4,.96,1],53:[5.5,1,1],54:[6.6,.85,.94],55:[6.1,.93,.98],56:[10.75,.64,.81],57:[3,1.16,1.14],58:[2.95,1.19,1.14],59:[3.6,1.08,1.04]
+ };
+ const events=p.events.map((e,k)=>{
+  const i=replacements.get(e.i), row=flybys[k%flybys.length];
+  const [hz,span,period]=weights[i]||[6.1,1,1];
+  const a=Math.sin(key*.22+k*1.6),b=Math.cos(key*.4+k*.49);
+  const second=duration>45&&e.mid>=duration/3&&e.mid<2*duration/3;
+  const drift=duration<45?row[5]:e.len;
+  return {...e,i,mid:e.mid+.046*a,dir:e.dir*(key%2?-1:1),y:e.y+.047*b,
+   len:Math.min(1.92,drift*period),span:Math.min(.358,(duration<45?row[4]:e.span)*span),
+   rise:e.rise+.061*a,arc:e.arc+.016*b,freq:hz*(1+.054*b),phase:(e.phase+(key%43)/43+(second?.35:0))%1}
+ });
+ return {...p,events,checklist:area.ids.slice().sort((i,j)=>guide[i].name.localeCompare(guide[j].name))}
+}
+function getStateArea(input){
+ const raw=input.trim().toLowerCase().replace(/\s+/g,' ');
+ if(!raw)return null;
+ const direct=states.find(r=>[r.abbr,r.state,r.name,r.city+' '+r.abbr,r.city+', '+r.state].some(x=>x.toLowerCase()===raw));
+ if(direct)return direct;
+ const matches=states.filter(r=>r.city.toLowerCase()===raw);
+ if(matches.length>1)throw Error('Which one? Choose '+matches.map(r=>r.name).join(' or ')+'.');
+ if(matches.length)return matches[0];
+ const old=localProgram(input);
+ if(old)return states.find(r=>r.name===old.name)||null;
+ return null
+}
+async function findArea(input){
+ const area=getStateArea(input);
+ if(area)return area;
+ const other=await nearby(input);
+ return states.find(r=>r.name===other.name)||other
+}
+
+const guide=[{"name":"Belted Kingfisher","cut":[45,49,373,337,251,372],"plate":"birds","phases":[[10,14,411,335,420,248,17,320],[425,173,399,178,817,247,425,292],[825,177,422,310,1239,246,832,294]],"sheet":"kcflight"},{"name":"Atlantic Puffin","cut":[480,40,309,362,580,392],"plate":"birds"},{"name":"Northern Cardinal","cut":[859,45,350,352,965,374],"plate":"birds","phases":[[6,2,398,309,396,229,13,280],[423,161,395,163,810,230,430,271],[843,159,405,283,1240,228,850,270]],"sheet":"eastflight"},{"name":"Eurasian Hoopoe","cut":[55,426,362,388,265,786],"plate":"birds"},{"name":"Blue-footed Booby","cut":[463,438,323,372,554,799],"plate":"birds"},{"name":"Scarlet Macaw","cut":[841,448,380,366,934,700],"plate":"birds"},{"name":"Great Gray Owl","cut":[94,838,248,388,243,1215],"plate":"birds"},{"name":"Roseate Spoonbill","cut":[420,845,378,383,629,1217],"plate":"birds"},{"name":"Emperor Penguin","cut":[909,837,253,388,1041,1214],"plate":"birds"},{"name":"American Robin","cut":[36,67,376,342,276,391],"flip":false,"plate":"city","phases":[[17,3,389,316,395,218,27,298],[428,185,381,132,798,218,438,291],[840,184,389,243,1218,218,850,288]],"sheet":"commonflight"},{"name":"Blue Jay","cut":[444,36,380,386,571,385],"flip":true,"plate":"city","phases":[[4,416,413,294,409,624,11,684],[421,567,412,148,825,626,428,668],[843,567,405,274,1240,626,850,665]],"sheet":"eastflight"},{"name":"Mourning Dove","cut":[834,84,390,332,964,382],"flip":true,"plate":"city","phases":[[18,417,389,310,396,644,28,716],[421,593,387,122,797,642,431,697],[842,594,389,248,1220,643,852,689]],"sheet":"commonflight"},{"name":"Red-bellied Woodpecker","cut":[53,447,350,404,252,783],"flip":false,"plate":"city","phases":[[5,413,406,315,403,625,13,712],[411,591,395,127,798,625,419,671],[830,591,404,271,1226,626,838,671]],"sheet":"kcflight"},{"name":"House Sparrow","cut":[446,483,379,313,571,782],"flip":true,"plate":"city","phases":[[26,832,372,297,389,1018,33,1103],[428,977,369,149,788,1017,436,1098],[841,978,384,270,1217,1019,849,1101]],"sheet":"plainsflight"},{"name":"House Finch","cut":[853,464,366,356,970,783],"flip":true,"plate":"city","phases":[[20,827,387,315,396,1043,30,1117],[431,998,377,129,797,1042,441,1097],[843,998,384,254,1216,1043,853,1090]],"sheet":"commonflight"},{"name":"White-breasted Nuthatch","cut":[44,913,407,278,268,1171],"flip":false,"plate":"city","phases":[[15,799,395,325,402,1034,22,1098],[417,992,398,120,807,1033,424,1060],[855,992,391,257,1238,1034,862,1067]],"sheet":"kcflight"},{"name":"American Goldfinch","cut":[451,890,348,305,683,1170],"flip":false,"plate":"city","phases":[[7,833,392,282,391,1043,14,1096],[425,996,393,123,810,1044,432,1079],[851,995,395,255,1238,1044,858,1079]],"sheet":"eastflight"},{"name":"Black-capped Chickadee","cut":[867,901,357,276,975,1166],"flip":true,"plate":"city","phases":[[56,465,314,252,362,613,63,693],[456,574,318,144,766,613,464,692],[865,574,328,275,1185,613,872,700]],"sheet":"plainsflight"},{"name":"California Scrub-Jay","cut":[39,95,353,303,260,372],"flip":false,"plate":"west","phases":[[17,17,410,289,420,218,25,266],[427,183,396,123,815,220,433,267],[830,183,409,267,1231,220,837,264]],"sheet":"westflight"},{"name":"Anna's Hummingbird","cut":[476,110,299,258,619,336],"flip":true,"plate":"west","phases":[[64,427,360,267,416,586,71,663],[458,559,358,134,808,588,465,662],[866,558,361,284,1219,588,873,663]],"sheet":"westflight"},{"name":"California Quail","cut":[856,56,355,334,1017,380],"flip":true,"plate":"west"},{"name":"Steller's Jay","cut":[46,455,356,359,270,774],"flip":false,"plate":"west"},{"name":"Western Bluebird","cut":[453,495,322,284,655,769],"flip":false,"plate":"west","phases":[[19,787,397,309,408,994,26,1066],[421,956,396,140,808,994,428,1064],[834,956,400,283,1225,995,842,1065]],"sheet":"westflight"},{"name":"Northern Mockingbird","cut":[855,485,362,298,980,766],"flip":true,"plate":"west","phases":[[20,20,399,294,411,212,27,278],[425,183,392,131,809,215,433,278],[836,182,397,279,1224,214,844,280]],"sheet":"plainsflight"},{"name":"Snowy Egret","cut":[76,858,313,353,210,1200],"flip":false,"plate":"west"},{"name":"Great-tailed Grackle","cut":[439,895,351,289,559,1167],"flip":true,"plate":"west"},{"name":"Black-billed Magpie","cut":[836,897,378,285,953,1161],"flip":true,"plate":"west"},{"name":"Rock Pigeon","phases":[[8,1,379,320,378,221,17,287],[426,172,381,159,798,221,436,274],[853,172,384,276,1228,221,863,273]],"sheet":"nyflight"},{"name":"Monk Parakeet","phases":[[7,417,376,299,367,632,18,702],[423,566,385,154,787,633,434,681],[852,569,377,287,1213,634,863,673]],"sheet":"nyflight"},{"name":"Red-tailed Hawk","phases":[[7,826,385,300,383,1043,17,1097],[425,995,384,141,800,1043,435,1077],[848,996,392,257,1231,1043,859,1085]],"sheet":"nyflight"},{"name":"Red-masked Parakeet","phases":[[19,20,376,276,386,220,29,275],[433,181,364,114,788,223,443,265],[845,181,372,249,1208,223,854,267]],"sheet":"sfflight"},{"name":"Brown Pelican","phases":[[64,425,347,273,402,624,72,675],[442,564,371,129,804,624,450,671],[860,563,374,281,1225,625,870,664]],"sheet":"sfflight"},{"name":"Western Gull","phases":[[40,797,360,288,391,1003,48,1060],[436,962,375,120,802,1007,444,1057],[856,962,371,273,1218,1007,864,1067]],"sheet":"sfflight"},{"name":"Common Myna","phases":[[14,5,388,320,392,229,25,287],[427,191,385,148,801,231,438,281],[852,190,389,260,1230,230,863,278]],"sheet":"oahuflight"},{"name":"Red-crested Cardinal","phases":[[16,426,371,305,376,619,27,696],[422,533,389,200,790,620,435,678],[853,537,382,323,1224,621,865,678]],"sheet":"oahuflight"},{"name":"Zebra Dove","phases":[[15,828,376,298,380,1042,27,1092],[422,990,385,145,795,1037,434,1077],[848,991,391,260,1227,1038,859,1079]],"sheet":"oahuflight"},{"name":"Java Sparrow","phases":[[32,10,369,308,389,220,44,284],[430,173,377,157,795,223,442,268],[851,172,387,260,1226,222,863,260]],"sheet":"islandflight"},{"name":"Red-vented Bulbul","phases":[[25,413,382,308,395,609,36,694],[426,542,388,180,802,613,438,667],[847,545,395,301,1230,613,859,671]],"sheet":"islandflight"},{"name":"White-rumped Shama","phases":[[13,842,396,276,397,1018,24,1098],[426,990,388,133,802,1018,437,1087],[845,989,397,250,1230,1017,856,1090]],"sheet":"islandflight"},{"name":"White Tern","phases":[[23,2,368,310,378,237,38,301],[431,185,385,129,802,221,447,256],[852,180,390,241,1229,220,865,259]],"sheet":"pacificflight"},{"name":"Pacific Golden-Plover","phases":[[21,416,375,298,384,628,32,681],[426,566,387,151,801,619,437,669],[847,562,387,275,1222,615,859,653]],"sheet":"pacificflight"},{"name":"Cattle Egret","phases":[[16,833,380,277,384,1035,28,1092],[423,992,390,139,801,1032,435,1071],[843,987,397,254,1228,1027,856,1070]],"sheet":"pacificflight"},{"name":"Common Raven","phases":[[25,10,381,286,397,215,34,281],[437,179,373,117,801,218,446,269],[849,179,383,254,1223,218,858,269]],"sheet":"alaskaflight"},{"name":"Black-billed Magpie","phases":[[25,418,370,272,386,596,34,679],[434,556,377,120,802,593,443,664],[847,560,383,246,1221,595,856,661]],"sheet":"alaskaflight"},{"name":"Bald Eagle","phases":[[34,791,370,290,395,996,43,1059],[437,961,373,115,801,997,446,1053],[850,958,374,281,1215,994,859,1059]],"sheet":"alaskaflight"},{"name":"Mallard","phases":[[53,21,349,273,393,224,63,266],[452,185,357,109,800,226,462,256],[871,186,356,230,1218,227,880,257]],"sheet":"lakeflight"},{"name":"Canada Goose","phases":[[42,424,365,269,398,625,51,667],[440,591,377,93,808,625,449,654],[853,587,379,240,1223,625,862,649]],"sheet":"lakeflight"},{"name":"Great Blue Heron","phases":[[26,802,378,271,395,999,35,1056],[431,960,381,109,803,1001,440,1058],[849,955,381,281,1221,1000,858,1061]],"sheet":"lakeflight"},{"name":"American Crow","phases":[[31,19,370,285,392,217,40,285],[433,182,377,114,801,217,442,271],[846,182,380,254,1217,218,855,271]],"sheet":"northflight"},{"name":"Dark-eyed Junco","phases":[[42,428,331,272,364,603,51,673],[436,562,333,133,760,605,445,667],[849,559,342,266,1182,603,858,657]],"sheet":"northflight"},{"name":"Red-winged Blackbird","phases":[[40,804,357,293,388,1002,49,1083],[428,966,378,115,797,1007,437,1055],[847,967,377,267,1215,1007,856,1070]],"sheet":"northflight"},{"name":"Great-tailed Grackle","phases":[[14,19,399,299,404,223,23,297],[425,197,401,127,816,224,434,291],[846,194,390,227,1224,222,855,271]],"sheet":"desertflight"},{"name":"Cactus Wren","phases":[[18,434,394,286,401,625,29,684],[432,584,398,136,819,625,444,673],[844,586,392,248,1225,625,854,667]],"sheet":"desertflight"},{"name":"Western Meadowlark","phases":[[17,838,391,285,397,1022,27,1092],[428,996,396,129,813,1024,438,1080],[848,995,394,249,1230,1023,859,1081]],"sheet":"desertflight"},{"name":"Tufted Titmouse","phases":[[10,12,384,320,383,228,20,281],[428,139,384,189,801,227,438,264],[849,140,396,296,1234,227,859,265]],"sheet":"southflight"},{"name":"Eastern Bluebird","phases":[[8,420,398,304,395,619,20,682],[427,574,399,150,816,619,437,669],[849,573,394,277,1233,619,859,669]],"sheet":"southflight"},{"name":"Ruby-throated Hummingbird","phases":[[28,836,385,289,402,1020,37,1093],[426,990,395,125,807,1021,436,1077],[850,991,394,251,1233,1023,860,1075]],"sheet":"southflight"},{"name":"Snowy Egret","phases":[[9,6,400,290,398,228,19,279],[426,179,400,138,816,228,437,278],[845,181,400,240,1235,228,856,279]],"sheet":"marshflight"},{"name":"Osprey","phases":[[29,419,362,280,380,631,39,682],[446,592,363,119,798,631,457,678],[864,591,364,247,1217,631,875,678]],"sheet":"marshflight"},{"name":"Laughing Gull","phases":[[40,839,353,270,383,1046,51,1075],[456,1004,356,109,801,1046,466,1063],[874,1004,357,242,1220,1045,886,1065]],"sheet":"marshflight"}], files={"kcflight":"./kcflight.webp","birds":"./birds.webp","eastflight":"./eastflight.webp","commonflight":"./commonflight.webp","plainsflight":"./plainsflight.webp","westflight":"./westflight.webp","west":"./west.webp","nyflight":"./nyflight.webp","sfflight":"./sfflight.webp","oahuflight":"./oahuflight.webp","islandflight":"./islandflight.webp","pacificflight":"./pacificflight.webp","alaskaflight":"./alaskaflight.webp","lakeflight":"./lakeflight.webp","northflight":"./northflight.webp","desertflight":"./desertflight.webp","southflight":"./southflight.webp","marshflight":"./marshflight.webp"}, initialCity='';
+const $=id=>document.getElementById(id), v=$('video'), canvas=$('view'),ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:true});
+const images={},sheets={};let plan,area,watch=false,showing=false,objectURL=null,tick=0;
+const initialURL=v.getAttribute('src'), initialCut=$('cut').textContent;
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function drawIcon(target,img,cut){
+ const [x,y,w,h]=cut;target.width=w;target.height=h;target.getContext('2d').drawImage(img,x,y,w,h,0,0,w,h);
+}
+const asReady=new Map();
+function loadPlate(name){
+ if(!asReady.has(name))asReady.set(name,(async()=>{
+  const img=images[name]=new Image();img.src=files[name];await img.decode();
+  if(name==="eastflight")drawIcon($("hero"),img,guide[10].phases[0]);
+  if(name.endsWith("flight")){const c=document.createElement("canvas");c.width=img.width;c.height=img.height;const a=c.getContext("2d");a.drawImage(img,0,0);sheets[name]=a.getImageData(0,0,img.width,img.height)}
+ })().catch(e=>{asReady.delete(name);throw Error("Could not load the birds. Check the connection and try again.")}));
+ return asReady.get(name);
+}
+const ready=loadPlate("eastflight");
+async function prepareCity(q){const a=await findArea(q);const p=editionFor(a,guide,37.44);await Promise.all([...new Set(p.checklist.map(i=>guide[i].sheet||guide[i].plate))].map(loadPlate));return a}
+ready.catch(()=>$('status').textContent='The bird illustrations could not load. Try reopening this file in a browser.');
+$('city').value=initialCity;
+const valid=d=>d>103&&d<111||d>35&&d<39;
+function frame(t=v.currentTime){
+ if(!plan||v.readyState<2||!watch)return;
+ const W=canvas.width,H=canvas.height;
+ ctx.drawImage(v,0,0,W,H);
+ const events=activeAt(plan.events,t);
+ if(events.length){
+  const data=ctx.getImageData(0,0,W,H);
+  for(const e of events)paintFlight(data.data,W,H,t,e,guide,sheets);
+  ctx.putImageData(data,0,0);
+ }
+ $('seek').value=t;$('clock').textContent=clock(t)+' / '+clock(plan.duration)
+}
+function loop(){
+ const n=++tick;
+ function step(_,meta){if(n!==tick||!watch)return;frame(meta?.mediaTime??v.currentTime);if(!v.paused&&!v.ended)next()}
+ function next(){if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(step);else requestAnimationFrame(step)}
+ next()
+}
+function player(){
+ $('play').textContent=v.paused?'Play':'Pause';
+ $('start').hidden=!v.paused||v.currentTime>.05&&!v.ended;
+ $('start').textContent=v.ended?'↺ Replay':'▶ Watch with sound'
+}
+async function play(){
+ if(v.ended)v.currentTime=0;
+ try{await v.play()}catch(e){if(e.name!=='AbortError')$('hint').textContent='Playback could not start. Try opening the file in Chrome or Safari.'}
+}
+function toggle(){if(v.paused)play();else v.pause()}
+v.onplay=()=>{player();loop()};v.onpause=()=>{tick++;frame();player()};v.onended=player;
+v.onseeked=()=>{frame();player()};v.onloadeddata=()=>{frame();player()};
+$('start').onclick=play;$('play').onclick=toggle;canvas.onclick=toggle;
+$('restart').onclick=()=>{v.currentTime=0;play()};$('seek').oninput=()=>{v.currentTime=Number($('seek').value)};
+function wide(){return document.fullscreenElement||$('cinema').classList.contains('wide')}
+function sizeLabel(){$('full').textContent=wide()?'Exit':'Full screen'}
+document.addEventListener('fullscreenchange',sizeLabel);
+$('full').onclick=async()=>{
+ const box=$('cinema');
+ if(document.fullscreenElement)await document.exitFullscreen();
+ else if(box.classList.contains('wide'))box.classList.remove('wide');
+ else try{await box.requestFullscreen()}catch{box.classList.add('wide')}
+ sizeLabel()
+};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){$('cinema').classList.remove('wide');sizeLabel()}
+ if(!watch||e.target.closest('button,input,summary,a'))return;
+ if(e.code==='Space'){e.preventDefault();toggle()}
+ if(['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();v.currentTime+=e.code==='ArrowRight'?2:-2}
+});
+function fieldList(){
+ $('list').replaceChildren();$('score').textContent='';showing=false;$('reveal').textContent='Check sightings';
+ for(const id of plan.checklist){
+   const item=guide[id],row=document.createElement('div'),label=document.createElement('label'),img=document.createElement('canvas'),text=document.createElement('span'),box=document.createElement('input'),ans=document.createElement('div');
+   label.className='entry';if(item.phases)drawIcon(img,images[item.sheet],item.phases[0]);else drawIcon(img,images[item.plate],item.cut);text.textContent=item.name;box.type='checkbox';box.id='seen'+id;ans.className='result';ans.id='answer'+id;
+   text.append( ans );label.append(img,text,box);row.append(label);$('list').append(row);
+ }
+}
+function check(){
+ if(showing){fieldList();v.currentTime=0;play();$('cinema').scrollIntoView({block:'nearest'});return}
+ v.pause();let hits=0,total=0,extra=0;
+ for(const id of plan.checklist){
+   const events=plan.events.filter(e=>e.i===id),box=$('seen'+id),note=$('answer'+id);
+   box.disabled=true;
+   if(!events.length){extra+=Number(box.checked);note.textContent='Absent';continue}
+   hits+=Number(box.checked);total++;
+   note.textContent=box.checked?'Spotted  ':'Missed  ';
+   for(const e of events.slice(0,3)){
+    const b=document.createElement('button');b.className='answer';b.type='button';b.textContent=clock(Math.max(0,e.mid-.25));
+    b.title='Replay this flight';b.onclick=event=>{event.preventDefault();v.currentTime=Math.max(0,e.mid-e.len/2-.35);play();$('cinema').scrollIntoView({block:'nearest'})};
+    note.append(b)
+   }
+ }
+ $('score').textContent=hits+' of '+total+' species spotted. '+(extra?extra+' false alarm'+(extra===1?'':'s')+'. ':'')+'Select a time to see that flight again.';
+ $('reveal').textContent='Try again';showing=true
+}
+$('reveal').onclick=check;$('reset').onclick=fieldList;$('print').onclick=()=>window.print();
+function waitVideo(video){
+ return new Promise((resolve,reject)=>{
+   if(video.readyState>=1)return resolve(); if(video.preload==="metadata"&&!video.error)video.preload="auto";
+   function end(){clearTimeout(timer);video.removeEventListener('loadedmetadata',ok);video.removeEventListener('error',bad)}
+   function ok(){end();resolve()}function bad(){end();reject(new Error('This video could not load. Use an H.264 MP4 with sound.'))}
+   const timer=setTimeout(bad,30000);video.addEventListener('loadedmetadata',ok);video.addEventListener('error',bad);
+   if(video.error)bad()
+ })
+}
+function setup(){
+ if(!valid(v.duration))throw Error('Choose the 1:47 opening credits with sound.');
+ plan=editionFor(area,guide,v.duration);const code=area.abbr||"";const link=$("permalink");
+link.hidden=!code;link.href="#"+code;selectEdition.value=code;
+if(location.hash!==(code?"#"+code:"")){try{history.replaceState(null,"",location.pathname+location.search+(code?"#"+code:""))}catch{}}watch=true;v.preload="auto";
+ canvas.width=Math.min(1280,v.videoWidth);canvas.height=Math.round(canvas.width*v.videoHeight/v.videoWidth/2)*2;
+ $('seek').max=v.duration;$('title').textContent='The Birds in '+area.name;$('origin').textContent=area.note+' · '+$('cut').textContent;
+ $('home').hidden=true;$('screen').hidden=false;v.pause();v.currentTime=0;
+ $('hint').textContent='Check each species once. '+(plan.checklist.length-new Set(plan.events.map(e=>e.i)).size===2?'Two birds on the list never show up.':'Watch the spaces between the letters.');fieldList();frame(0);player();window.scrollTo(0,0);
+}
+async function find(q){
+ if($('submit').disabled)return;
+ q=q.trim();if(!q){$('city').focus();return}
+ $('city').value=q;$('status').textContent='Checking the local list…';$('submit').disabled=true;
+ try{
+   [area]=await Promise.all([prepareCity(q),ready,waitVideo(v)]);setup();$('status').textContent='';
+ }catch(e){$('status').textContent=e.name==='AbortError'||e instanceof TypeError?'Couldn’t reach the bird records. Try one of the cities above.':e.message}
+ finally{$('submit').disabled=false}
+}
+function home(){selectEdition.value="";try{history.replaceState(null,"",location.pathname+location.search)}catch{}v.pause();watch=false;$('home').hidden=false;$('screen').hidden=true;$('city').focus();window.scrollTo(0,0)}
+$('change').onclick=home;$('homebutton').onclick=home;
+$('search').onsubmit=e=>{e.preventDefault();find($('city').value)};
+for(const b of $('suggestions').querySelectorAll('button'))b.onclick=()=>find(b.textContent);
+async function source(url,title){
+ v.pause();const old=objectURL;v.src=url||initialURL;objectURL=url;v.load();if(old)URL.revokeObjectURL(old);
+ $('restore').hidden=!url;$('cut').textContent=title;$('loadstatus').textContent='';
+ await waitVideo(v);if(watch)setup()
+}
+$('file').onchange=async()=>{
+ const file=$('file').files[0];if(!file)return;
+ const url=URL.createObjectURL(file),test=document.createElement('video');
+ test.preload='metadata';test.src=url;
+ try{
+   await waitVideo(test);if(!(test.duration>103&&test.duration<111))throw Error('Choose the 1:47 opening sequence.');
+   await source(url,'Opening credits · '+clock(test.duration));$('loadstatus').textContent='Loaded '+file.name;
+ }catch(e){if(objectURL!==url)URL.revokeObjectURL(url);$('loadstatus').textContent=e.message}
+ $('file').value=''
+};
+$('restore').onclick=()=>source(null,initialCut);
+const selectEdition=$("choose");
+const permalink=$('permalink');
+permalink.onclick=async e=>{ e.preventDefault(); const href='https://manlikemishap.github.io/birds/'+permalink.hash;
+ try{await navigator.clipboard.writeText(href);permalink.textContent='Copied';setTimeout(()=>permalink.textContent='Copy link',1800)}
+ catch{window.prompt('Copy the link to this screening',href)}
+};
+function followLink(){const id=location.hash.slice(1).toUpperCase();const s=states.find(x=>x.abbr===id);if(s){selectEdition.value=id;find(s.name)}else if(watch)home()}
+selectEdition.onchange=()=>{const code=selectEdition.value;if(!code)return;if(location.hash==="#"+code)followLink();else location.hash=code};
+window.addEventListener("hashchange",followLink);
+if(location.hash)followLink();
+</script>
+</body>
+</html>
