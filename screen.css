@@ -54,7 +54,7 @@ h1 {
   line-height: .86; font-weight: 480; letter-spacing: -.052em;
   text-align: right;
 }
-h1 i { color: #ac1210; font-weight: 430; }
+h1 i { color: #ac1210; font-size: .9em; font-weight: 430; letter-spacing: -.04em; }
 .location { padding: clamp(34px, 4vw, 58px) 0; }
 #search { display: grid; grid-template-columns: 34% minmax(0, 1fr); align-items: center; }
 #search label { font: 440 clamp(24px, 2.42vw, 35px)/1.15 var(--serif); letter-spacing: -.036em; padding-top: .2em; }
@@ -142,7 +142,7 @@ h3 { font-size: 32px; }
 }
 @media (max-width: 640px) {
   .poster img { height: min(86vw, 390px); object-position: 43% top; }
-  h1 { font-size: 13.8vw; bottom: 2%; right: 4%; }
+  h1 { font-size: min(13.5vw, 68px); bottom: 4%; right: 4%; }
   .location { padding: 26px 0 20px; }
   #search label { font-size: clamp(25px, 7.3vw, 32px); margin-bottom: 10px; }
   .line { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
