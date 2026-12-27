@@ -3,140 +3,89 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f4edda">
+<meta name="theme-color" content="#f9f8f4">
 <title>The Birds Near You</title>
-<meta name="description" content="The birds in your neighborhood have been cast as extras in Hitchcock’s The Birds. Pick a state and see how many you can spot.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='49' fill='%23afcbd0'/%3E%3Cpath d='M4 42Q28 21 48 48Q69 25 95 32Q66 40 50 68Q42 45 4 42Z' fill='%23172025'/%3E%3C/svg%3E">
-<style>
-:root{--ink:#172025;--paper:#f4edda;--red:#ab2e20;--rule:#aaa48f;--sky:#afcbd0;--mono:"Courier New",monospace}
-*{box-sizing:border-box}body{color:var(--ink);background:var(--paper);margin:0;font:18px/1.4 Georgia,"Times New Roman",serif}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.075;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.77' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23f)' opacity='.98' d='M0 0H160V160H0z'/%3E%3C/svg%3E");z-index:6}
-[hidden]{display:none!important}main{width:min(1150px,91%);margin:auto;padding:26px 0 32px}
-header,footer,.row,.transport,.record{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header{border-bottom:4px double;padding-bottom:13px}header svg{width:40px}
-.micro,button,label[for=city],summary,.formlabel{font:700 12px/1.25 var(--mono);letter-spacing:.09em;text-transform:uppercase}
-button,input,summary{font-size:16px;cursor:pointer}button{font-size:14px;background:none;color:inherit;border:none;padding:0}
-a{color:inherit}button:hover,summary:hover,a:hover{color:var(--red)}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #277594;outline-offset:4px}
-header b{display:inline-flex;gap:13px;align-items:center}header .row{gap:22px}header span{font-weight:normal}
-.poster{display:grid;grid-template-columns:53% 47%;align-items:center;gap:0;margin:4.6vh 0 4vh;position:relative}
-h1{margin:0;line-height:1}h1 svg{display:block;width:100%;height:auto;overflow:visible}
-.intro{position:relative;z-index:1}p{margin:0}.intro>p{font-size:clamp(20px,2.1vw,27px);line-height:1.28;max-width:22em;margin:15px 0 30px}
-#art{position:relative;align-self:stretch;min-height:430px;pointer-events:none}
-#art .disc{position:absolute;top:5%;right:2%;width:85%;aspect-ratio:1;border-radius:50%;background:var(--sky)}
-#art canvas{position:absolute;top:14%;width:106%;height:auto;right:-1%;transform:scaleX(-1) rotate(-8deg);filter:drop-shadow(2px 5px 0 #12191824)}
-#art svg{position:absolute;inset:0;width:100%;height:100%}
-#art figcaption{position:absolute;bottom:1.5%;right:0;text-align:right;font:italic 15px/1.3 Georgia}#art figure{margin:0}#art figcaption b{font:700 12px var(--mono);letter-spacing:.1em;color:var(--red);margin-right:7px}
-#search{max-width:540px}#search .row{gap:0;margin-top:7px}label[for=city]{font-size:14px}
-#city{border:2px solid var(--ink);border-radius:0;background:#fffcf080;font:20px Georgia;color:inherit;padding:14px;width:50%;flex-grow:1;cursor:text}
-#submit,.primary{font:bold 14px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.075em;background:var(--ink);color:var(--paper);padding:16px 19px;white-space:nowrap}
-#submit{align-self:stretch}#submit:hover,.primary:hover{background:var(--red);color:white}
-#suggestions{display:flex;margin-top:13px;gap:19px;flex-wrap:wrap}
-#suggestions button,.link{font:italic 16px/1.3 Georgia;letter-spacing:0;text-transform:none;text-decoration:underline;text-underline-offset:4px}
-#status,#loadstatus{font:14px/1.4 var(--mono);color:var(--red);margin-top:12px}
-footer{border-top:1px solid;padding-top:13px;flex-wrap:wrap}
-footer details{max-width:480px}footer .micro{font-size:12px}summary{font-size:14px}details p{font-size:15px;padding:14px 0}#file{width:100%;font-size:14px}
-#screen{margin:25px 0}h2{font-size:clamp(28px,4vw,54px);font-weight:normal;line-height:1.05;letter-spacing:-.035em;margin:0 0 6px}
-#screen .headline{margin-bottom:22px;flex-wrap:wrap}#origin{font:italic 15px Georgia}.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,30%);gap:35px;align-items:start}
-#cinema{position:relative;background:#080907;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#view{display:block;width:100%;object-fit:contain;cursor:pointer;max-height:min(70vh,680px)}#cinema:fullscreen #view,#cinema.wide #view{height:calc(100dvh - 50px);max-height:none}
-#cinema.wide{position:fixed;inset:0;z-index:10}
-.transport{width:100%;height:50px;background:#121716;color:white;padding:0 15px;gap:14px}.transport button{font-size:12px;letter-spacing:.02em}.transport button:hover{color:#afdbe9}
-#play{min-width:42px}#seek{flex:1;accent-color:#e14c31;min-width:20px}#clock{font:12px var(--mono);white-space:nowrap}
-#start{position:absolute;top:calc(50% - 25px);left:50%;transform:translate(-50%,-50%);background:var(--paper);color:var(--ink);border:2px solid;box-shadow:4px 4px 0 #111;min-width:140px}
-#start:hover{background:var(--red);color:white}
-.hint{font-style:italic;font-size:16px;margin-top:10px}#guide{border-top:3px solid;min-width:0}
-h3{font:italic 29px Georgia;letter-spacing:-.025em;margin:10px 0}#list{border-top:1px solid var(--rule)}.entry{border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:10px;padding:5px 0;cursor:pointer;line-height:1.1;font-size:17px}
-.entry canvas{width:55px;height:39px;object-fit:contain;flex-shrink:0}.entry input{accent-color:var(--red);margin:0 2px 0 auto;width:20px;height:20px;flex-shrink:0}
-.entry .result{display:block;font:italic 14px/1.35 Georgia;color:var(--red);margin-top:3px}
-.answer{margin:4px 10px 2px 0;font-size:13px;text-decoration:underline;text-underline-offset:3px;color:var(--red)}
-#actions{margin-top:14px;flex-wrap:wrap}#score{margin:13px 0 0;font:italic 19px/1.3 Georgia}
-#video{position:absolute;width:1px;height:1px;left:-100px;top:0;opacity:0;pointer-events:none}
-@media(max-width:920px){.board{gap:20px}.entry canvas{height:39px;width:48px}.entry{font-size:16px}#art{min-height:345px;align-self:center}#art figcaption{bottom:-7%}.transport{gap:9px;padding:0 8px}}
-@media(max-width:760px){
- main{padding-top:16px}header span{display:none}header b{gap:7px}header svg{width:29px}header .micro,header.micro{font-size:12px;letter-spacing:.05em}
- .poster{display:block;margin:16px 0 25px}.intro h1{width:68%;margin-top:6vw}.intro>p{margin-top:6vw;margin-bottom:19px;max-width:100%}
- #art{position:absolute;width:34%;height:32vw;min-height:0;top:1vw;right:-1%}#art canvas{right:0;width:103%;top:12%}#art figcaption,#art svg{display:none}#art .disc{width:82%;top:0}
- #search{max-width:none}#submit{font-size:12px;padding:9px 13px}#city{font-size:18px;padding:12px 10px}#suggestions{gap:14px}
- .board{display:block}#guide{margin-top:24px}.entry canvas{width:53px;height:53px}.entry{font-size:18px}.transport{gap:7px}.transport button{font-size:12px}#clock{font-size:12px}
- footer{align-items:flex-start;flex-direction:column}#screen{margin-top:19px}#screen .headline{margin-bottom:16px}.headline .link{font-size:15px}
-}
-@media(max-width:400px){#suggestions{gap:9px}#suggestions button{font-size:15px}#submit{padding:8px}#restart{display:none}}
-@media print{
- body{background:white;color:black}main{width:100%;padding:0}header,#home,footer,.cinemaWrap,#actions,#print,#change,.result,#score,body:before,#video{display:none!important}.board{display:block}
- #screen{margin:20px 0}#guide{margin:0}.entry{break-inside:avoid;font-size:20px;padding:5px 1px}.entry canvas{width:65px;height:65px}.entry input{appearance:none;border:1px solid black;width:22px;height:22px}.entry .result{display:none}#list{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
-}
-.edition{margin:19px 0 0;max-width:540px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-top:1px solid var(--rule);padding-top:15px}
-.edition label{font:bold 13px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase}
-.edition select{min-width:180px;flex:1;cursor:pointer;font:17px Georgia;padding:9px;border-radius:0;border:1px solid var(--ink);color:var(--ink);background:#fffcf0a3}
-.edition select:focus-visible{outline:3px solid #277594;outline-offset:3px}
-#permalink{font:italic 16px Georgia;text-decoration:underline;text-underline-offset:4px;margin-right:15px}
-#permalink:focus{outline:2px solid var(--red)}
-@media print{#permalink{display:none}}
-@media(max-width:520px){.edition select{flex-basis:100%}}
-#permalink{white-space:nowrap}.headline>div:last-child{white-space:nowrap}#city{min-width:0}.edition select{min-width:0;max-width:100%}@media(max-width:410px){#city{font-size:16px}header .row{gap:0}header b{max-width:55%}} @media print{.entry canvas{width:74px;height:52px}}
-</style>
+<meta name="description" content="The Birds Near You, a film project by Pamela Fine Mishkin. Watch by city or state.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23bc1a16' d='M3 1L23 12 3 23z'/%3E%3C/svg%3E">
+<link rel="preload" href="/films/fonts/newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="screen.css">
 </head>
 <body>
 <main>
-<header class="micro">
- <b><svg viewBox="0 0 54 30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M3 15 11 3h10l3 12m27 0L43 3H33l-3 12M22 10h10M23 19h8"/><circle cx="13" cy="18" r="10"/><circle cx="41" cy="18" r="10"/><path d="M8 18q0-5 5-5m23 5q0-5 5-5"/></svg>The Bodega Bay Birding Club</b>
- <div class="row"><span>Field trip</span><button id="homebutton">The Birds &nbsp;/&nbsp; 1963</button></div>
-</header>
-<section id="home">
- <div class="poster">
-  <div class="intro">
-   <h1 aria-label="The Birds Near You">
-    <svg viewBox="0 0 600 255" aria-hidden="true">
-     <g font-family="Impact, Haettenschweiler, 'Arial Narrow', Arial, sans-serif" font-size="171" font-weight="1000" letter-spacing="-6" stroke-width="4" transform="rotate(-3 280 120)">
-      <text x="6" y="155" textLength="572" lengthAdjust="spacingAndGlyphs" fill="#98bfc8" stroke="#98bfc8">THE BIRDS</text>
-      <text x="0" y="148" textLength="572" lengthAdjust="spacingAndGlyphs" fill="currentColor" stroke="currentColor">THE BIRDS</text>
-     </g>
-     <text x="42" y="233" textLength="405" lengthAdjust="spacingAndGlyphs" font-size="106" font-style="italic" font-family="Georgia,serif" letter-spacing="-6" fill="#ab2e20" transform="rotate(-4 200 207)">near you</text>
-    </svg>
-   </h1>
-   <p>The birds in your neighborhood have been cast as extras in Hitchcock’s <i>The Birds</i>. How many can you spot behind the credits?</p>
-   <form id="search"><label for="city">Where are you watching?</label>
-   <div class="row"><input type="text" id="city" autocomplete="off" placeholder="City, state or ZIP code" required maxlength="80"><button id="submit" type="submit">Find my birds</button></div>
-   <div id="suggestions"><button type="button">New York</button><button type="button">Kansas City</button><button type="button">San Francisco</button></div>
-   <p role="status" id="status"></p></form><div class="edition"><label for="choose">All 50 states</label><select id="choose"><option value="">Choose an edition</option><option value="AL">Alabama / Huntsville</option><option value="AK">Alaska / Anchorage</option><option value="AZ">Arizona / Phoenix</option><option value="AR">Arkansas / Little Rock</option><option value="CA">California / San Francisco</option><option value="CO">Colorado / Denver</option><option value="CT">Connecticut / Bridgeport</option><option value="DE">Delaware / Wilmington</option><option value="FL">Florida / Jacksonville</option><option value="GA">Georgia / Atlanta</option><option value="HI">Hawaii / Honolulu</option><option value="ID">Idaho / Boise</option><option value="IL">Illinois / Chicago</option><option value="IN">Indiana / Indianapolis</option><option value="IA">Iowa / Des Moines</option><option value="KS">Kansas / Wichita</option><option value="KY">Kentucky / Louisville</option><option value="LA">Louisiana / New Orleans</option><option value="ME">Maine / Portland</option><option value="MD">Maryland / Baltimore</option><option value="MA">Massachusetts / Boston</option><option value="MI">Michigan / Detroit</option><option value="MN">Minnesota / Minneapolis</option><option value="MS">Mississippi / Jackson</option><option value="MO">Missouri / Kansas City</option><option value="MT">Montana / Billings</option><option value="NE">Nebraska / Omaha</option><option value="NV">Nevada / Las Vegas</option><option value="NH">New Hampshire / Manchester</option><option value="NJ">New Jersey / Newark</option><option value="NM">New Mexico / Albuquerque</option><option value="NY">New York / New York</option><option value="NC">North Carolina / Charlotte</option><option value="ND">North Dakota / Fargo</option><option value="OH">Ohio / Columbus</option><option value="OK">Oklahoma / Oklahoma City</option><option value="OR">Oregon / Portland</option><option value="PA">Pennsylvania / Philadelphia</option><option value="RI">Rhode Island / Providence</option><option value="SC">South Carolina / Charleston</option><option value="SD">South Dakota / Sioux Falls</option><option value="TN">Tennessee / Nashville</option><option value="TX">Texas / Houston</option><option value="UT">Utah / Salt Lake City</option><option value="VT">Vermont / Burlington</option><option value="VA">Virginia / Virginia Beach</option><option value="WA">Washington / Seattle</option><option value="WV">West Virginia / Charleston</option><option value="WI">Wisconsin / Milwaukee</option><option value="WY">Wyoming / Cheyenne</option></select></div>
-  </div>
-  <div id="art">
-   <figure><div class="disc"></div>
-   <svg viewBox="0 0 480 500" aria-hidden="true" fill="currentColor">
-   <defs><path id="gull" d="M0 16 Q21 1 47 18 L53 18 Q73 -2 100 0 Q74 5 53 29 L44 27 Q21 10 0 16Z"/></defs>
-   <use href="#gull" transform="translate(38 52) rotate(-12) scale(.62)"/><use href="#gull" transform="translate(134 20) rotate(4) scale(.3)"/><use href="#gull" transform="translate(119 83) rotate(16) scale(.43)"/><use href="#gull" transform="translate(360 395) rotate(14) scale(.75)"/><use href="#gull" transform="translate(300 417) scale(.34)"/>
-   </svg>
-   <canvas id="hero" width="413" height="294" aria-label="Blue Jay in flight"></canvas>
-   <figcaption><b>Blue Jay</b> <i>Cyanocitta cristata</i></figcaption></figure>
-  </div>
- </div>
-</section>
-<section id="screen" hidden>
- <div class="row headline"><div><h2 id="title" tabindex="-1"></h2><p id="origin"></p></div><div><a href="#" id="permalink" hidden>Copy link</a><button id="change" class="link">Change location</button></div></div>
- <div class="board">
-  <div class="cinemaWrap">
-   <div id="cinema">
-    <canvas id="view" width="640" height="480" aria-label="Title sequence with hidden birds"></canvas>
-    <button class="primary" id="start">▶ Watch with sound</button>
-    <div class="transport"><button id="play">Play</button><button id="restart" aria-label="Restart">↺</button><input id="seek" type="range" aria-label="Playback position" min="0" max="100" step=".01" value="0"><span id="clock"></span><button id="full">Full screen</button></div>
-   </div>
-   <p class="hint" id="hint">Check each species once. Two birds on the list never show up.</p>
-  </div>
-  <section id="guide">
-   <div class="row"><h3>Field notes</h3><button id="print">Print list</button></div>
-   <div id="list"></div>
-   <div class="row" id="actions"><button class="primary" id="reveal">Check sightings</button><button class="link" id="reset">Clear</button></div>
-   <p id="score" role="status"></p>
+  <header class="mast">
+    <a href="/films/">&larr; Films</a>
+    <button id="homebutton" hidden>The Birds Near You</button>
+    <span>Pamela Fine Mishkin</span>
+  </header>
+  <section id="home">
+    <div class="poster">
+      <img src="still.jpg" width="636" height="352" alt="">
+      <h1>The Birds <br><i>Near You</i></h1>
+    </div>
+    <div class="location">
+      <form id="search">
+        <label for="city">Where are you watching?</label>
+        <div class="line">
+          <div class="query">
+            <input type="text" id="city" autocomplete="off" placeholder="U.S. city or ZIP code" required maxlength="80">
+            <button id="submit" class="primary" type="submit">Watch</button>
+          </div>
+          <span>or</span>
+          <select id="choose" aria-label="Choose a state"><option value="">Choose a state</option><option value="AL">Alabama, Huntsville</option><option value="AK">Alaska, Anchorage</option><option value="AZ">Arizona, Phoenix</option><option value="AR">Arkansas, Little Rock</option><option value="CA">California, San Francisco</option><option value="CO">Colorado, Denver</option><option value="CT">Connecticut, Bridgeport</option><option value="DE">Delaware, Wilmington</option><option value="FL">Florida, Jacksonville</option><option value="GA">Georgia, Atlanta</option><option value="HI">Hawaii, Honolulu</option><option value="ID">Idaho, Boise</option><option value="IL">Illinois, Chicago</option><option value="IN">Indiana, Indianapolis</option><option value="IA">Iowa, Des Moines</option><option value="KS">Kansas, Wichita</option><option value="KY">Kentucky, Louisville</option><option value="LA">Louisiana, New Orleans</option><option value="ME">Maine, Portland</option><option value="MD">Maryland, Baltimore</option><option value="MA">Massachusetts, Boston</option><option value="MI">Michigan, Detroit</option><option value="MN">Minnesota, Minneapolis</option><option value="MS">Mississippi, Jackson</option><option value="MO">Missouri, Kansas City</option><option value="MT">Montana, Billings</option><option value="NE">Nebraska, Omaha</option><option value="NV">Nevada, Las Vegas</option><option value="NH">New Hampshire, Manchester</option><option value="NJ">New Jersey, Newark</option><option value="NM">New Mexico, Albuquerque</option><option value="NY">New York, New York</option><option value="NC">North Carolina, Charlotte</option><option value="ND">North Dakota, Fargo</option><option value="OH">Ohio, Columbus</option><option value="OK">Oklahoma, Oklahoma City</option><option value="OR">Oregon, Portland</option><option value="PA">Pennsylvania, Philadelphia</option><option value="RI">Rhode Island, Providence</option><option value="SC">South Carolina, Charleston</option><option value="SD">South Dakota, Sioux Falls</option><option value="TN">Tennessee, Nashville</option><option value="TX">Texas, Houston</option><option value="UT">Utah, Salt Lake City</option><option value="VT">Vermont, Burlington</option><option value="VA">Virginia, Virginia Beach</option><option value="WA">Washington, Seattle</option><option value="WV">West Virginia, Charleston</option><option value="WI">Wisconsin, Milwaukee</option><option value="WY">Wyoming, Cheyenne</option></select>
+        </div>
+        <p role="status" id="status"></p>
+      </form>
+      <div id="suggestions">
+        <button type="button">New York</button>
+        <button type="button">Kansas City</button>
+        <button type="button">San Francisco</button>
+      </div>
+    </div>
   </section>
- </div>
-</section>
-<footer>
- <div class="micro" id="cut">Trailer titles · 37 sec</div>
- <details><summary>Use your own credits</summary><p>Choose a copy of the 1:47 opening credits with sound, starting on the first frame. The file stays in this browser.</p><input type="file" id="file" accept="video/mp4,video/webm,video/quicktime"><button id="restore" class="link" hidden>Restore included clip</button><p id="loadstatus" role="status"></p></details>
- <details><summary>About the birds</summary><p>We drew on local bird lists for the built-in cities. Other U.S. searches send your query to <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> and the approximate city coordinates to <a href="https://www.inaturalist.org/" target="_blank" rel="noreferrer">iNaturalist</a>. We match those records against 48 illustrated species in flight. The illustrations were generated with AI. The checklist includes a few birds who missed the audition.</p></details>
-</footer>
+  <section id="screen" hidden>
+    <div class="row headline">
+      <div><h2 id="title" tabindex="-1"></h2><p id="origin"></p></div>
+      <div class="links"><a href="#" id="permalink" hidden>Copy link</a><button id="change" class="link">Change location</button></div>
+    </div>
+    <div class="board">
+      <div class="cinemaWrap">
+        <div id="cinema">
+          <canvas id="view" width="640" height="480" aria-label="The Birds Near You"></canvas>
+          <button id="start" class="primary">Play</button>
+          <div class="transport">
+            <button id="play">Play</button>
+            <button id="restart" aria-label="Restart">&#8634;</button>
+            <input id="seek" type="range" aria-label="Playback position" min="0" max="100" step=".01" value="0">
+            <span id="clock"></span><button id="full">Full screen</button>
+          </div>
+        </div>
+        <p id="hint"></p>
+      </div>
+      <section id="guide">
+        <div class="row"><h3>Checklist</h3><button class="link" id="print">Print</button></div>
+        <div id="list"></div>
+        <div class="row" id="actions"><button class="primary" id="reveal">Check sightings</button><button class="link" id="reset">Clear</button></div>
+        <p id="score" role="status"></p>
+      </section>
+    </div>
+  </section>
+  <footer>
+    <div><i>The Birds</i> (1963) <span id="cut">0:37</span></div>
+    <details>
+      <summary>About</summary>
+      <p>The 50 state editions use regional bird lists and AI-generated bird illustrations. <a href="/films/#birds">The New York photo cut</a> uses wildlife photographs instead.</p>
+      <p>For other locations, <a href="https://open-meteo.com/" rel="noreferrer">Open-Meteo</a> receives the search and <a href="https://www.inaturalist.org/" rel="noreferrer">iNaturalist</a> receives the approximate coordinates.</p>
+    </details>
+    <details>
+      <summary>Use your own copy</summary>
+      <p><label for="file">Select the 1:47 opening credits with sound. The file stays in your browser.</label></p>
+      <input type="file" id="file" accept="video/mp4,video/webm,video/quicktime">
+      <button id="restore" class="link" hidden>Restore trailer</button>
+      <p id="loadstatus" role="status"></p>
+    </details>
+  </footer>
 </main>
-<video id="video" preload="metadata" playsinline src="./titles.mp4"></video>
+<video id="video" preload="none" playsinline src="./titles.mp4"></video>
 <script>
 'use strict';
 // The offline programs are also useful in a screening room without Wi-Fi.
@@ -394,14 +343,11 @@ const asReady=new Map();
 function loadPlate(name){
  if(!asReady.has(name))asReady.set(name,(async()=>{
   const img=images[name]=new Image();img.src=files[name];await img.decode();
-  if(name==="eastflight")drawIcon($("hero"),img,guide[10].phases[0]);
   if(name.endsWith("flight")){const c=document.createElement("canvas");c.width=img.width;c.height=img.height;const a=c.getContext("2d");a.drawImage(img,0,0);sheets[name]=a.getImageData(0,0,img.width,img.height)}
  })().catch(e=>{asReady.delete(name);throw Error("Could not load the birds. Check the connection and try again.")}));
  return asReady.get(name);
 }
-const ready=loadPlate("eastflight");
 async function prepareCity(q){const a=await findArea(q);const p=editionFor(a,guide,37.44);await Promise.all([...new Set(p.checklist.map(i=>guide[i].sheet||guide[i].plate))].map(loadPlate));return a}
-ready.catch(()=>$('status').textContent='The bird illustrations could not load. Try reopening this file in a browser.');
 $('city').value=initialCity;
 const valid=d=>d>103&&d<111||d>35&&d<39;
 function frame(t=v.currentTime){
@@ -425,7 +371,7 @@ function loop(){
 function player(){
  $('play').textContent=v.paused?'Play':'Pause';
  $('start').hidden=!v.paused||v.currentTime>.05&&!v.ended;
- $('start').textContent=v.ended?'↺ Replay':'▶ Watch with sound'
+ $('start').textContent=v.ended?'Replay':'Play with sound';
 }
 async function play(){
  if(v.ended)v.currentTime=0;
@@ -448,7 +394,7 @@ $('full').onclick=async()=>{
 };
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){$('cinema').classList.remove('wide');sizeLabel()}
- if(!watch||e.target.closest('button,input,summary,a'))return;
+ if(!watch||e.target.closest('button,input,summary,a,select'))return;
  if(e.code==='Space'){e.preventDefault();toggle()}
  if(['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();v.currentTime+=e.code==='ArrowRight'?2:-2}
 });
@@ -481,7 +427,8 @@ function check(){
 $('reveal').onclick=check;$('reset').onclick=fieldList;$('print').onclick=()=>window.print();
 function waitVideo(video){
  return new Promise((resolve,reject)=>{
-   if(video.readyState>=1)return resolve(); if(video.preload==="metadata"&&!video.error)video.preload="auto";
+   if(video.readyState>=1)return resolve();
+   if(video.preload!=="auto"&&!video.error)video.preload="auto";
    function end(){clearTimeout(timer);video.removeEventListener('loadedmetadata',ok);video.removeEventListener('error',bad)}
    function ok(){end();resolve()}function bad(){end();reject(new Error('This video could not load. Use an H.264 MP4 with sound.'))}
    const timer=setTimeout(bad,30000);video.addEventListener('loadedmetadata',ok);video.addEventListener('error',bad);
@@ -494,20 +441,28 @@ function setup(){
 link.hidden=!code;link.href="#"+code;selectEdition.value=code;
 if(location.hash!==(code?"#"+code:"")){try{history.replaceState(null,"",location.pathname+location.search+(code?"#"+code:""))}catch{}}watch=true;v.preload="auto";
  canvas.width=Math.min(1280,v.videoWidth);canvas.height=Math.round(canvas.width*v.videoHeight/v.videoWidth/2)*2;
- $('seek').max=v.duration;$('title').textContent='The Birds in '+area.name;$('origin').textContent=area.note+' · '+$('cut').textContent;
- $('home').hidden=true;$('screen').hidden=false;v.pause();v.currentTime=0;
- $('hint').textContent='Check each species once. '+(plan.checklist.length-new Set(plan.events.map(e=>e.i)).size===2?'Two birds on the list never show up.':'Watch the spaces between the letters.');fieldList();frame(0);player();window.scrollTo(0,0);
+ $('seek').max=v.duration;$('title').textContent=area.name;
+ $('origin').textContent=area.abbr?'':area.note;
+ $('home').hidden=true;$('homebutton').hidden=false;$('screen').hidden=false;
+ v.pause();v.currentTime=0;
+ $('hint').textContent='Check the birds you see.';
+ fieldList();frame(0);player();$('title').focus({preventScroll:true});window.scrollTo(0,0);
 }
 async function find(q){
  if($('submit').disabled)return;
  q=q.trim();if(!q){$('city').focus();return}
- $('city').value=q;$('status').textContent='Checking the local list…';$('submit').disabled=true;
+ $('city').value=q;$('status').textContent='Loading...';$('submit').disabled=true;selectEdition.disabled=true;
  try{
-   [area]=await Promise.all([prepareCity(q),ready,waitVideo(v)]);setup();$('status').textContent='';
- }catch(e){$('status').textContent=e.name==='AbortError'||e instanceof TypeError?'Couldn’t reach the bird records. Try one of the cities above.':e.message}
- finally{$('submit').disabled=false}
+   [area]=await Promise.all([prepareCity(q),waitVideo(v)]);setup();$('status').textContent='';
+ }catch(e){$('status').textContent=e.name==='AbortError'||e instanceof TypeError?'Could not reach the bird records. Try a state instead.':e.message}
+ finally{$('submit').disabled=false;selectEdition.disabled=false}
 }
-function home(){selectEdition.value="";try{history.replaceState(null,"",location.pathname+location.search)}catch{}v.pause();watch=false;$('home').hidden=false;$('screen').hidden=true;$('city').focus();window.scrollTo(0,0)}
+function home(){
+ selectEdition.value="";
+ try{history.replaceState(null,"",location.pathname+location.search)}catch{}
+ v.pause();watch=false;$('home').hidden=false;$('homebutton').hidden=true;$('screen').hidden=true;
+ $('city').value='';$('city').focus({preventScroll:true});window.scrollTo(0,0);
+}
 $('change').onclick=home;$('homebutton').onclick=home;
 $('search').onsubmit=e=>{e.preventDefault();find($('city').value)};
 for(const b of $('suggestions').querySelectorAll('button'))b.onclick=()=>find(b.textContent);
