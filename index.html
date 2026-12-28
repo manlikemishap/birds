@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f9f8f4">
 <title>The Birds (near you)</title>
-<meta name="description" content="The Birds (near you), a film project by Pamela Fine Mishkin. Watch by city or state.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23bc1a16' d='M3 1L23 12 3 23z'/%3E%3C/svg%3E">
 <link rel="preload" href="/films/fonts/newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="screen.css">
+<link rel="stylesheet" href="screen.css?v=2">
 </head>
 <body>
 <main>
@@ -44,7 +43,7 @@
   </section>
   <section id="screen" hidden>
     <div class="row headline">
-      <div><h2 id="title" tabindex="-1"></h2><p id="origin"></p></div>
+      <h2 id="title" tabindex="-1"></h2>
       <div class="links"><a href="#" id="permalink" hidden>Copy link</a><button id="change" class="link">Change location</button></div>
     </div>
     <div class="board">
@@ -59,7 +58,7 @@
             <span id="clock"></span><button id="full">Full screen</button>
           </div>
         </div>
-        <p id="hint"></p>
+        <p id="hint" role="status"></p>
       </div>
       <section id="guide">
         <div class="row"><h3>Checklist</h3><button class="link" id="print">Print</button></div>
@@ -71,14 +70,15 @@
   </section>
   <footer>
     <div><i>The Birds</i> (1963) <span id="cut">0:37</span></div>
+    <a href="/films/#the-birds-near-you">New York cut</a>
     <details>
-      <summary>About</summary>
-      <p>The 50 state editions use regional bird lists and AI-generated bird illustrations. <a href="/films/#birds">The New York photo cut</a> uses wildlife photographs instead.</p>
-      <p>For other locations, <a href="https://open-meteo.com/" rel="noreferrer">Open-Meteo</a> receives the search and <a href="https://www.inaturalist.org/" rel="noreferrer">iNaturalist</a> receives the approximate coordinates.</p>
+      <summary>Privacy</summary>
+      <p>For locations outside the state editions, <a href="https://open-meteo.com/" rel="noreferrer">Open-Meteo</a> receives the search and <a href="https://www.inaturalist.org/" rel="noreferrer">iNaturalist</a> receives the approximate coordinates.</p>
+      <p>Your own video file stays in your browser.</p>
     </details>
     <details>
       <summary>Use your own copy</summary>
-      <p><label for="file">Select the 1:47 opening credits with sound. The file stays in your browser.</label></p>
+      <p><label for="file">Opening credits with sound (1:47)</label></p>
       <input type="file" id="file" accept="video/mp4,video/webm,video/quicktime">
       <button id="restore" class="link" hidden>Restore trailer</button>
       <p id="loadstatus" role="status"></p>
@@ -120,7 +120,7 @@ async function getJSON(url){
 }
 async function nearby(q){
  const demo=localProgram(q);
- if(demo)return {...demo,note:'Curated regional checklist'};
+ if(demo)return demo;
  const term=canonical(q);
  if(term.length<2||term.length>80)throw Error('Enter a US city or five-digit ZIP code.');
  const geo=await getJSON('https://geocoding-api.open-meteo.com/v1/search?'+new URLSearchParams({name:term,count:'15',countryCode:'US',language:'en',format:'json'}));
@@ -133,7 +133,7 @@ async function nearby(q){
  const data=await getJSON('https://api.inaturalist.org/v1/observations/species_counts?'+new URLSearchParams({lat:place.latitude.toFixed(2),lng:place.longitude.toFixed(2),radius:40,iconic_taxa:'Aves',verifiable:'true',per_page:200}));
  const ids=[...new Set(data.results.map(r=>latin.indexOf(r.taxon.name)).filter(i=>i>=0))];
  if(ids.length<3)throw Error('Too few matching birds in our field guide here. Try another city.');
- return {name:[place.name,place.admin1].filter(Boolean).join(', '),ids,note:'Birds recorded within 40 km on iNaturalist'};
+ return {name:[place.name,place.admin1].filter(Boolean).join(', '),ids};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={nearby,regions,latin,sortBySeed,localProgram};
 
@@ -421,7 +421,7 @@ function check(){
     note.append(b)
    }
  }
- $('score').textContent=hits+' of '+total+' species spotted. '+(extra?extra+' false alarm'+(extra===1?'':'s')+'. ':'')+'Select a time to see that flight again.';
+ $('score').textContent=hits+' of '+total+' species spotted.'+(extra?' '+extra+' false alarm'+(extra===1?'':'s')+'.':'');
  $('reveal').textContent='Try again';showing=true
 }
 $('reveal').onclick=check;$('reset').onclick=fieldList;$('print').onclick=()=>window.print();
@@ -442,10 +442,9 @@ link.hidden=!code;link.href="#"+code;selectEdition.value=code;
 if(location.hash!==(code?"#"+code:"")){try{history.replaceState(null,"",location.pathname+location.search+(code?"#"+code:""))}catch{}}watch=true;v.preload="auto";
  canvas.width=Math.min(1280,v.videoWidth);canvas.height=Math.round(canvas.width*v.videoHeight/v.videoWidth/2)*2;
  $('seek').max=v.duration;$('title').textContent=area.name;
- $('origin').textContent=area.abbr?'':area.note;
  $('home').hidden=true;$('homebutton').hidden=false;$('screen').hidden=false;
  v.pause();v.currentTime=0;
- $('hint').textContent='Check the birds you see.';
+ $('hint').textContent='';
  fieldList();frame(0);player();$('title').focus({preventScroll:true});window.scrollTo(0,0);
 }
 async function find(q){

@@ -84,8 +84,7 @@ summary { width: fit-content; padding-block: 10px; }
 .headline { margin: 32px 0 18px; flex-wrap: wrap; }
 h2 { font-size: clamp(38px, 4.3vw, 64px); }
 h2:focus { outline: none; }
-#origin,#hint,#score { font-size: 15px; }
-#hint,#score:not(:empty) { margin-top: 14px; }
+#hint:not(:empty),#score:not(:empty) { font-size: 15px; margin-top: 14px; }
 .board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 30%); gap: clamp(28px, 4vw, 64px); align-items: start; }
 .cinemaWrap { min-width: 0; position: sticky; top: 20px; }
 #video { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
